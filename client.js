@@ -3,6 +3,9 @@ const openInvitationButton = document.querySelector("#open-invitation");
 const invitationContent = document.querySelector("#invitation-content");
 const backgroundMusic = document.querySelector("#background-music");
 const musicToggle = document.querySelector("#music-toggle");
+const musicTab = document.querySelector("#music-tab");
+const contactTab = document.querySelector("#contact-tab");
+const locationTab = document.querySelector("#location-tab");
 const backgroundMusicUrl = backgroundMusic.dataset.src;
 const rsvpTitle = document.querySelector("#rsvp-title");
 const form = document.querySelector("#rsvp-form");
@@ -36,22 +39,54 @@ if (!invitationGate.hidden) {
 
 if (!backgroundMusicUrl) {
   musicToggle.disabled = true;
-  musicToggle.title = "Add a guest-accessible audio URL in Code.gs to enable background music.";
+  musicToggle.title = "Pautan muzik latar belum disediakan.";
+  musicTab.disabled = true;
+  musicTab.title = "Pautan muzik latar belum disediakan.";
 }
 
+function configureNavigationLink(link, url, missingTitle) {
+  if (url) {
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.classList.remove("is-unavailable");
+    link.removeAttribute("aria-disabled");
+    link.removeAttribute("title");
+    link.removeAttribute("tabindex");
+    return;
+  }
+  link.setAttribute("aria-disabled", "true");
+  link.setAttribute("tabindex", "-1");
+  link.title = missingTitle;
+  link.addEventListener("click", (event) => event.preventDefault());
+}
+
+configureNavigationLink(
+  contactTab,
+  window.RSVP_CONTACT_URL || "",
+  "Pautan WhatsApp belum ditetapkan dalam config.js."
+);
+configureNavigationLink(
+  locationTab,
+  window.RSVP_LOCATION_URL || "",
+  "Pautan lokasi belum ditetapkan dalam config.js."
+);
+
 function updateMusicToggle() {
-  musicToggle.textContent = musicEnabled ? "♫ Music on" : "♫ Music off";
+  musicToggle.textContent = musicEnabled ? "♫ Muzik dimainkan" : "♫ Muzik ditutup";
+  musicTab.setAttribute("aria-pressed", String(musicEnabled));
+  musicTab.setAttribute("aria-label", musicEnabled ? "Matikan muzik" : "Hidupkan muzik");
   musicToggle.setAttribute("aria-pressed", String(musicEnabled));
   musicToggle.setAttribute(
     "aria-label",
-    musicEnabled ? "Turn background music off" : "Turn background music on"
+    musicEnabled ? "Matikan muzik latar" : "Hidupkan muzik latar"
   );
 }
 
 function getAudioContext() {
   if (!AudioContextConstructor) {
     musicToggle.disabled = true;
-    musicToggle.title = "Audio playback is not supported by this browser.";
+    musicToggle.title = "Pelayar ini tidak menyokong audio.";
     return false;
   }
   if (!audioContext) {
@@ -109,9 +144,9 @@ function startBackgroundMusic() {
     console.error("Could not start the invitation background music:", error);
     musicEnabled = false;
     updateMusicToggle();
-    musicToggle.textContent = "♫ Try again";
-    musicToggle.setAttribute("aria-label", "Background music could not start. Tap to try again.");
-    musicToggle.title = "Playback error: " + (error && error.message ? error.message : String(error));
+    musicToggle.textContent = "♫ Cuba lagi";
+    musicToggle.setAttribute("aria-label", "Muzik latar tidak dapat dimainkan. Sentuh untuk cuba lagi.");
+    musicToggle.title = "Ralat main balik: " + (error && error.message ? error.message : String(error));
   }
   try {
     const playback = backgroundMusic.play();
@@ -130,6 +165,14 @@ function stopBackgroundMusic() {
 }
 
 musicToggle.addEventListener("click", () => {
+  if (musicEnabled) {
+    stopBackgroundMusic();
+  } else {
+    startBackgroundMusic();
+  }
+});
+
+musicTab.addEventListener("click", () => {
   if (musicEnabled) {
     stopBackgroundMusic();
   } else {
@@ -168,6 +211,19 @@ openInvitationButton.addEventListener("click", (event) => {
 function setFormStatus(message, state) {
   statusMessage.textContent = message;
   statusMessage.dataset.state = state || "success";
+}
+
+function localizeSubmissionMessage(message) {
+  const translations = {
+    "Please enter your name and a valid email address.": "Sila masukkan nama dan alamat e-mel yang sah.",
+    "Please choose whether you can attend.": "Sila pilih sama ada anda akan hadir.",
+    "Please choose a guest count between 1 and 8.": "Bilangan tetamu mestilah antara 1 hingga 8 orang."
+  };
+  const saveError = message.match(/^We couldn’t save your reply just now\. Please try again or contact the couple with reference (.+)\.$/);
+  if (saveError) {
+    return "Maaf, jawapan anda tidak dapat disimpan buat masa ini. Sila cuba lagi atau maklumkan kepada pasangan dengan kod rujukan " + saveError[1] + ".";
+  }
+  return translations[message] || message;
 }
 
 function updateAttendanceFields() {
@@ -216,15 +272,15 @@ form.querySelectorAll('input[name="attending"]').forEach((option) => {
 form.addEventListener("submit", (event) => {
   if (!rsvpWebAppUrl) {
     event.preventDefault();
-    setFormStatus("Set the Apps Script web app URL in config.js before submitting.", "error");
+    setFormStatus("Pautan RSVP belum ditetapkan. Sila hubungi pasangan.", "error");
     return;
   }
   submitButton.disabled = true;
-  setFormStatus("Sending your reply…", "success");
+  setFormStatus("Menghantar jawapan anda…", "success");
   clearTimeout(responseTimeout);
   responseTimeout = window.setTimeout(() => {
     submitButton.disabled = false;
-    setFormStatus("We couldn’t confirm your reply. Please try again.", "error");
+    setFormStatus("Jawapan anda belum dapat disahkan. Sila cuba lagi.", "error");
   }, 30000);
 });
 
@@ -241,11 +297,14 @@ window.addEventListener("message", (event) => {
   if (event.data.ok) {
     form.reset();
     updateAttendanceFields();
-    setFormStatus("Your reply is in — thank you! We can’t wait to celebrate with you.", "success");
+    setFormStatus("Jawapan anda telah diterima. Terima kasih! Kami tidak sabar untuk meraikannya bersama anda.", "success");
     return;
   }
 
-  setFormStatus(event.data.message || "We couldn’t save your reply. Please try again.", "error");
+  setFormStatus(
+    localizeSubmissionMessage(event.data.message || "Jawapan anda tidak dapat disimpan. Sila cuba lagi."),
+    "error"
+  );
 });
 
 updateAttendanceFields();

@@ -7,6 +7,7 @@ This folder contains the static wedding invitation front end and its audio asset
 1. In Apps Script, open **Deploy → Manage deployments** and copy the web app URL ending in `/exec`.
 2. Set `window.RSVP_WEB_APP_URL` in `config.js` to that full URL. The deployment must execute as you and allow access to anyone.
 3. Keep the Apps Script `doPost` function deployed. The page submits the RSVP form to it through a hidden iframe.
+4. Optionally set `window.RSVP_CONTACT_URL` to a WhatsApp chat link and `window.RSVP_LOCATION_URL` to a Google Maps link in `config.js`. The matching bottom-navigation tabs remain inactive until configured.
 
 ## Publish with GitHub Pages
 
