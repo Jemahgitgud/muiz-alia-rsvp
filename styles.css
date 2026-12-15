@@ -509,13 +509,6 @@ body.gate-closed {
   transition: transform 900ms cubic-bezier(.2, .75, .25, 1) 100ms;
 }
 
-.letter-rule {
-  width: 36px;
-  height: 1px;
-  margin-bottom: 8px;
-  background: var(--gold);
-}
-
 .letter-copy {
   font-size: 8px;
   font-weight: 600;
