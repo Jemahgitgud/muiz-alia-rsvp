@@ -502,6 +502,7 @@ body.gate-closed {
   flex-direction: column;
   justify-content: center;
   border: 1px solid #e4dccd;
+  border-top-color: transparent;
   background: #fffdf8;
   box-shadow: 0 2px 8px rgba(63, 54, 41, 0.1);
   color: var(--sage);
