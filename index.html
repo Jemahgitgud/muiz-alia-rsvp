@@ -11,7 +11,7 @@
     <meta property="og:url" content="https://jemahgitgud.github.io/muiz-alia-rsvp/">
     <meta property="og:locale" content="ms_MY">
     <title>Undangan Perkahwinan Muiz &amp; Alia</title>
-    <link rel="stylesheet" href="styles.css?v=2">
+    <link rel="stylesheet" href="styles.css?v=3">
   </head>
   <body>
     <section class="invitation-gate" id="invitation-gate" aria-labelledby="gate-title">
@@ -57,10 +57,26 @@
           <p class="eyebrow"><span class="eyebrow-line"></span> PERKARA PENTING</p>
           <h2 id="rsvp-title">Sudi hadir<br><em>ke majlis kami?</em></h2>
           <p>Maklumkan kepada kami jika anda dapat hadir. Kami amat berbesar hati menyambut kehadiran anda.</p>
-          <a class="venue-link" id="venue-link" href="https://www.google.com/maps/search/?api=1&amp;query=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.2 10.1c0 5.1-7.2 11-7.2 11s-7.2-5.9-7.2-11a7.2 7.2 0 1 1 14.4 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>
-            <span>Lokasi majlis<strong>Perkarangan Muzium Negeri Terengganu</strong></span>
-          </a>
+          <div class="venue-card">
+            <div class="venue-map-preview">
+              <iframe
+                class="venue-map-frame"
+                id="venue-map-frame"
+                src="https://maps.google.com/maps?q=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu&amp;output=embed"
+                title="Peta Perkarangan Muzium Negeri Terengganu"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                tabindex="-1"
+                aria-hidden="true"></iframe>
+              <a class="venue-map-open" id="venue-link" href="https://www.google.com/maps/search/?api=1&amp;query=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu" target="_blank" rel="noopener noreferrer" aria-label="Buka Perkarangan Muzium Negeri Terengganu di Google Maps">
+                <span class="venue-map-badge">Buka dalam Google Maps <span aria-hidden="true">↗</span></span>
+              </a>
+            </div>
+            <div class="venue-caption">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.2 10.1c0 5.1-7.2 11-7.2 11s-7.2-5.9-7.2-11a7.2 7.2 0 1 1 14.4 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+              <span>Lokasi majlis<strong>Perkarangan Muzium Negeri Terengganu</strong></span>
+            </div>
+          </div>
           <div class="reply-by">
             <span aria-hidden="true">✳</span>
             <p>Mohon sahkan kehadiran<br><strong>seawal yang mungkin</strong></p>
@@ -149,7 +165,7 @@
       </div>
     </dialog>
     </div>
-    <script src="config.js?v=2"></script>
-    <script src="client.js?v=2"></script>
+    <script src="config.js?v=3"></script>
+    <script src="client.js?v=3"></script>
   </body>
 </html>

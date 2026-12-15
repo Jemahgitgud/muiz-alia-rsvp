@@ -142,23 +142,75 @@ body.gate-closed {
   outline-offset: -2px;
 }
 
-.venue-link {
-  display: flex;
-  max-width: 330px;
-  align-items: flex-start;
-  gap: 12px;
+.venue-card {
+  width: min(100%, 360px);
   margin: 0 0 29px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: rgba(255, 253, 248, 0.62);
+}
+
+.venue-map-preview {
+  position: relative;
+  height: 164px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 70% 22%, rgba(207, 223, 217, 0.95), transparent 34%),
+    linear-gradient(135deg, #e8e8d8, #e3ebe3 50%, #eee8d8);
+}
+
+.venue-map-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+}
+
+.venue-map-open {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 10px;
   color: var(--ink);
-  font-size: 10px;
-  line-height: 1.6;
   text-decoration: none;
 }
 
-.venue-link svg {
+.venue-map-badge {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(38, 53, 45, 0.12);
+  border-radius: 18px;
+  padding: 0 12px;
+  background: rgba(255, 253, 248, 0.95);
+  box-shadow: 0 2px 9px rgba(38, 53, 45, 0.12);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.venue-map-open:focus-visible {
+  outline: 3px solid var(--sage);
+  outline-offset: -4px;
+}
+
+.venue-caption {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 13px;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.venue-caption svg {
   width: 20px;
   height: 20px;
   flex: 0 0 20px;
-  margin-top: 2px;
   fill: none;
   stroke: var(--sage);
   stroke-linecap: round;
@@ -166,39 +218,59 @@ body.gate-closed {
   stroke-width: 1.5;
 }
 
-.venue-link span,
-.venue-link strong {
+.venue-caption span,
+.venue-caption strong {
   display: block;
 }
 
-.venue-link span {
+.venue-caption span {
   color: var(--muted);
 }
 
-.venue-link strong {
+.venue-caption strong {
   color: var(--ink);
   font-weight: 600;
 }
 
-.venue-link:focus-visible,
-.contact-number a:focus-visible {
-  outline: 2px solid var(--sage);
-  outline-offset: 3px;
+.venue-card + .reply-by {
+  max-width: 330px;
 }
 
 .contact-dialog {
   width: min(440px, calc(100vw - 36px));
   max-width: none;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  margin: auto;
   border: 1px solid var(--line);
+  border-radius: 3px;
   padding: 0;
   background: var(--paper);
   color: var(--ink);
   box-shadow: 0 20px 70px rgba(38, 53, 45, 0.2);
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+}
+
+.contact-dialog[open] {
+  animation: contact-dialog-in 320ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.contact-dialog[open].is-closing {
+  animation: contact-dialog-out 220ms ease both;
 }
 
 .contact-dialog::backdrop {
-  background: rgba(26, 37, 31, 0.42);
-  backdrop-filter: blur(3px);
+  background: rgba(26, 37, 31, 0);
+  backdrop-filter: blur(0);
+}
+
+.contact-dialog[open]::backdrop {
+  animation: contact-backdrop-in 240ms ease both;
+}
+
+.contact-dialog[open].is-closing::backdrop {
+  animation: contact-backdrop-out 220ms ease both;
 }
 
 .contact-dialog-content {
@@ -226,8 +298,10 @@ body.gate-closed {
   position: absolute;
   top: 12px;
   right: 14px;
+  display: grid;
   width: 34px;
   height: 34px;
+  place-items: center;
   border: 1px solid var(--line);
   border-radius: 50%;
   background: transparent;
@@ -262,11 +336,46 @@ body.gate-closed {
   font-weight: 600;
   text-align: right;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .contact-number a[hidden],
 .contact-number-placeholder[hidden] {
   display: none;
+}
+
+.contact-dialog-close:focus-visible,
+.contact-number a:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 3px;
+}
+
+@keyframes contact-dialog-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes contact-dialog-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(8px) scale(0.985); }
+}
+
+@keyframes contact-backdrop-in {
+  from { background: rgba(26, 37, 31, 0); backdrop-filter: blur(0); }
+  to { background: rgba(26, 37, 31, 0.42); backdrop-filter: blur(3px); }
+}
+
+@keyframes contact-backdrop-out {
+  from { background: rgba(26, 37, 31, 0.42); backdrop-filter: blur(3px); }
+  to { background: rgba(26, 37, 31, 0); backdrop-filter: blur(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-dialog[open],
+  .contact-dialog[open]::backdrop,
+  .contact-dialog[open] .contact-dialog-content {
+    animation-duration: 0.01ms !important;
+  }
 }
 
 .invitation-gate {

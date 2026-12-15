@@ -6,6 +6,7 @@ const musicToggle = document.querySelector("#music-toggle");
 const contactTab = document.querySelector("#contact-tab");
 const locationTab = document.querySelector("#location-tab");
 const venueLink = document.querySelector("#venue-link");
+const venueMapFrame = document.querySelector("#venue-map-frame");
 const contactDialog = document.querySelector("#contact-dialog");
 const contactDialogClose = document.querySelector("#contact-dialog-close");
 const backgroundMusicUrl = backgroundMusic.dataset.src;
@@ -46,6 +47,8 @@ if (!backgroundMusicUrl) {
 
 const mapsUrl = window.RSVP_LOCATION_URL ||
   "https://www.google.com/maps/search/?api=1&query=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu";
+venueMapFrame.src = window.RSVP_MAP_EMBED_URL ||
+  "https://maps.google.com/maps?q=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu&output=embed";
 locationTab.href = mapsUrl;
 venueLink.href = mapsUrl;
 
@@ -172,17 +175,41 @@ function setContactNumber(index, contact) {
 });
 
 contactTab.addEventListener("click", () => {
+  contactDialog.classList.remove("is-closing");
   contactDialog.showModal();
 });
 
-contactDialogClose.addEventListener("click", () => {
-  contactDialog.close();
+function closeContactDialog() {
+  if (!contactDialog.open || contactDialog.classList.contains("is-closing")) {
+    return;
+  }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    contactDialog.close();
+    return;
+  }
+  contactDialog.classList.add("is-closing");
+  window.setTimeout(() => {
+    if (contactDialog.open) {
+      contactDialog.close();
+    }
+  }, 220);
+}
+
+contactDialogClose.addEventListener("click", closeContactDialog);
+
+contactDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closeContactDialog();
 });
 
 contactDialog.addEventListener("click", (event) => {
   if (event.target === contactDialog) {
-    contactDialog.close();
+    closeContactDialog();
   }
+});
+
+contactDialog.addEventListener("close", () => {
+  contactDialog.classList.remove("is-closing");
 });
 
 openInvitationButton.addEventListener("click", (event) => {
