@@ -234,8 +234,21 @@ body.gate-closed {
   border: 1px solid var(--line);
 }
 
-.location-dialog .venue-caption {
-  padding: 14px 2px 0;
+.location-dialog-intro {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.location-dialog-intro svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  fill: none;
+  stroke: var(--sage);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
 }
 
 @media (max-width: 600px) {
