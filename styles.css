@@ -556,7 +556,7 @@ body.gate-closed {
 }
 
 .invitation-gate.is-opening .envelope-letter {
-  transform: translateY(-54px);
+  transform: translateY(-44px);
 }
 
 .invitation-gate.is-opening .wax-seal {
