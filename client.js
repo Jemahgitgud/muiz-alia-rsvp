@@ -3,9 +3,11 @@ const openInvitationButton = document.querySelector("#open-invitation");
 const invitationContent = document.querySelector("#invitation-content");
 const backgroundMusic = document.querySelector("#background-music");
 const musicToggle = document.querySelector("#music-toggle");
-const musicTab = document.querySelector("#music-tab");
 const contactTab = document.querySelector("#contact-tab");
 const locationTab = document.querySelector("#location-tab");
+const venueLink = document.querySelector("#venue-link");
+const contactDialog = document.querySelector("#contact-dialog");
+const contactDialogClose = document.querySelector("#contact-dialog-close");
 const backgroundMusicUrl = backgroundMusic.dataset.src;
 const rsvpTitle = document.querySelector("#rsvp-title");
 const form = document.querySelector("#rsvp-form");
@@ -40,42 +42,15 @@ if (!invitationGate.hidden) {
 if (!backgroundMusicUrl) {
   musicToggle.disabled = true;
   musicToggle.title = "Pautan muzik latar belum disediakan.";
-  musicTab.disabled = true;
-  musicTab.title = "Pautan muzik latar belum disediakan.";
 }
 
-function configureNavigationLink(link, url, missingTitle) {
-  if (url) {
-    link.href = url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.classList.remove("is-unavailable");
-    link.removeAttribute("aria-disabled");
-    link.removeAttribute("title");
-    link.removeAttribute("tabindex");
-    return;
-  }
-  link.setAttribute("aria-disabled", "true");
-  link.setAttribute("tabindex", "-1");
-  link.title = missingTitle;
-  link.addEventListener("click", (event) => event.preventDefault());
-}
-
-configureNavigationLink(
-  contactTab,
-  window.RSVP_CONTACT_URL || "",
-  "Pautan WhatsApp belum ditetapkan dalam config.js."
-);
-configureNavigationLink(
-  locationTab,
-  window.RSVP_LOCATION_URL || "",
-  "Pautan lokasi belum ditetapkan dalam config.js."
-);
+const mapsUrl = window.RSVP_LOCATION_URL ||
+  "https://www.google.com/maps/search/?api=1&query=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu";
+locationTab.href = mapsUrl;
+venueLink.href = mapsUrl;
 
 function updateMusicToggle() {
   musicToggle.textContent = musicEnabled ? "♫ Muzik dimainkan" : "♫ Muzik ditutup";
-  musicTab.setAttribute("aria-pressed", String(musicEnabled));
-  musicTab.setAttribute("aria-label", musicEnabled ? "Matikan muzik" : "Hidupkan muzik");
   musicToggle.setAttribute("aria-pressed", String(musicEnabled));
   musicToggle.setAttribute(
     "aria-label",
@@ -172,11 +147,41 @@ musicToggle.addEventListener("click", () => {
   }
 });
 
-musicTab.addEventListener("click", () => {
-  if (musicEnabled) {
-    stopBackgroundMusic();
-  } else {
-    startBackgroundMusic();
+function setContactNumber(index, contact) {
+  const label = document.querySelector("#contact-label-" + index);
+  const placeholder = document.querySelector("#contact-placeholder-" + index);
+  const link = document.querySelector("#contact-number-" + index);
+  const phone = contact && String(contact.phone || "").trim();
+
+  if (contact && contact.label) {
+    label.textContent = contact.label;
+  }
+  if (!phone) {
+    return;
+  }
+
+  const tel = phone.replace(/[^\d+]/g, "");
+  link.href = "tel:" + tel;
+  link.textContent = phone;
+  link.hidden = false;
+  placeholder.hidden = true;
+}
+
+(window.RSVP_CONTACTS || []).slice(0, 2).forEach((contact, index) => {
+  setContactNumber(index + 1, contact);
+});
+
+contactTab.addEventListener("click", () => {
+  contactDialog.showModal();
+});
+
+contactDialogClose.addEventListener("click", () => {
+  contactDialog.close();
+});
+
+contactDialog.addEventListener("click", (event) => {
+  if (event.target === contactDialog) {
+    contactDialog.close();
   }
 });
 

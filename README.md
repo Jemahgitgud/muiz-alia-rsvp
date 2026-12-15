@@ -7,7 +7,7 @@ This folder contains the static wedding invitation front end and its audio asset
 1. In Apps Script, open **Deploy → Manage deployments** and copy the web app URL ending in `/exec`.
 2. Set `window.RSVP_WEB_APP_URL` in `config.js` to that full URL. The deployment must execute as you and allow access to anyone.
 3. Keep the Apps Script `doPost` function deployed. The page submits the RSVP form to it through a hidden iframe.
-4. Optionally set `window.RSVP_CONTACT_URL` to a WhatsApp chat link and `window.RSVP_LOCATION_URL` to a Google Maps link in `config.js`. The matching bottom-navigation tabs remain inactive until configured.
+4. Fill in the two `phone` values in `window.RSVP_CONTACTS` in `config.js` when the contact numbers are ready. The Hubungi tab opens a dialog with two phone placeholders until then. `window.RSVP_LOCATION_URL` is preconfigured to open Google Maps for Perkarangan Muzium Negeri Terengganu.
 
 ## Publish with GitHub Pages
 
@@ -17,6 +17,6 @@ This folder contains the static wedding invitation front end and its audio asset
 4. Replace the placeholder `og:url` in `index.html` with the GitHub Pages URL, commit the change, and wait for Pages to publish it.
 5. Test the GitHub Pages URL on a phone: tap the wax seal, confirm the music starts, then submit a test RSVP and verify it appears in the sheet.
 
-The background track is served from `assets/background-music.mp3` on the same site as the invitation. It starts only after the guest taps the seal, and the top-right button can pause or resume it.
+The bottom navigation contains Hubungi, Lokasi, and RSVP. The background track is served from `assets/background-music.mp3`; guests can control it using the music button at the top of the invitation.
 
 Use the GitHub Pages URL for TinyURL and sharing. Keep using the Apps Script `/exec` URL only as the backend configured in `config.js`.

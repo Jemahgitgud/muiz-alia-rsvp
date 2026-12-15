@@ -42,7 +42,7 @@ body.gate-closed {
 }
 
 #invitation-content {
-  padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  padding-bottom: calc(70px + env(safe-area-inset-bottom));
 }
 
 .music-toggle {
@@ -79,8 +79,8 @@ body.gate-closed {
   bottom: 0;
   left: 0;
   display: grid;
-  min-height: 76px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-height: 70px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid rgba(38, 53, 45, 0.1);
   padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
   background: rgba(207, 223, 217, 0.97);
@@ -140,6 +140,133 @@ body.gate-closed {
 .bottom-nav-item:focus-visible {
   outline: 2px solid var(--sage);
   outline-offset: -2px;
+}
+
+.venue-link {
+  display: flex;
+  max-width: 330px;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 29px;
+  color: var(--ink);
+  font-size: 10px;
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+.venue-link svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  margin-top: 2px;
+  fill: none;
+  stroke: var(--sage);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.venue-link span,
+.venue-link strong {
+  display: block;
+}
+
+.venue-link span {
+  color: var(--muted);
+}
+
+.venue-link strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.venue-link:focus-visible,
+.contact-number a:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 3px;
+}
+
+.contact-dialog {
+  width: min(440px, calc(100vw - 36px));
+  max-width: none;
+  border: 1px solid var(--line);
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 20px 70px rgba(38, 53, 45, 0.2);
+}
+
+.contact-dialog::backdrop {
+  background: rgba(26, 37, 31, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+.contact-dialog-content {
+  position: relative;
+  padding: 34px 30px 30px;
+}
+
+.contact-dialog-content .eyebrow {
+  margin-bottom: 16px;
+}
+
+.contact-dialog-content h2 {
+  margin-bottom: 10px;
+  font-size: 32px;
+}
+
+.contact-dialog-intro {
+  margin-bottom: 22px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.contact-dialog-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: 22px/1 var(--sans);
+}
+
+.contact-number-list {
+  display: grid;
+  gap: 10px;
+}
+
+.contact-number {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid var(--line);
+  padding: 11px 13px;
+  font-size: 11px;
+}
+
+.contact-number > span:first-child {
+  color: var(--muted);
+}
+
+.contact-number-placeholder,
+.contact-number a {
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+  text-decoration: none;
+}
+
+.contact-number a[hidden],
+.contact-number-placeholder[hidden] {
+  display: none;
 }
 
 .invitation-gate {

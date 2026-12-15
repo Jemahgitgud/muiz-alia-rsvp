@@ -57,6 +57,10 @@
           <p class="eyebrow"><span class="eyebrow-line"></span> PERKARA PENTING</p>
           <h2 id="rsvp-title">Sudi hadir<br><em>ke majlis kami?</em></h2>
           <p>Maklumkan kepada kami jika anda dapat hadir. Kami amat berbesar hati menyambut kehadiran anda.</p>
+          <a class="venue-link" id="venue-link" href="https://www.google.com/maps/search/?api=1&amp;query=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.2 10.1c0 5.1-7.2 11-7.2 11s-7.2-5.9-7.2-11a7.2 7.2 0 1 1 14.4 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+            <span>Lokasi majlis<strong>Perkarangan Muzium Negeri Terengganu</strong></span>
+          </a>
           <div class="reply-by">
             <span aria-hidden="true">✳</span>
             <p>Mohon sahkan kehadiran<br><strong>seawal yang mungkin</strong></p>
@@ -111,15 +115,11 @@
       </section>
     </main>
     <nav class="bottom-nav" aria-label="Navigasi jemputan">
-      <a class="bottom-nav-item is-unavailable" id="contact-tab" href="#" aria-disabled="true" title="Pautan hubungan belum disediakan">
+      <button class="bottom-nav-item" id="contact-tab" type="button" aria-haspopup="dialog" aria-controls="contact-dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.8 9.5 8l-2 1.8c1.1 2.3 2.9 4.1 5.2 5.2l1.8-2 4.2 2.3-.6 4c-.1.7-.8 1.2-1.5 1.2C9.2 20.5 3.5 14.8 3.5 7.4c0-.7.5-1.4 1.2-1.5l2.5-.4Z"/></svg>
         <span>Hubungi</span>
-      </a>
-      <button class="bottom-nav-item" id="music-tab" type="button" aria-pressed="false" aria-label="Hidupkan muzik">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.2"/><path d="m10 8 6 4-6 4V8Z"/></svg>
-        <span>Lagu</span>
       </button>
-      <a class="bottom-nav-item is-unavailable" id="location-tab" href="#" aria-disabled="true" title="Pautan lokasi belum disediakan">
+      <a class="bottom-nav-item" id="location-tab" href="https://www.google.com/maps/search/?api=1&amp;query=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu" target="_blank" rel="noopener noreferrer" aria-label="Buka lokasi Perkarangan Muzium Negeri Terengganu di Google Maps">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.2 10.1c0 5.1-7.2 11-7.2 11s-7.2-5.9-7.2-11a7.2 7.2 0 1 1 14.4 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>
         <span>Lokasi</span>
       </a>
@@ -128,6 +128,26 @@
         <span>RSVP</span>
       </a>
     </nav>
+    <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title">
+      <div class="contact-dialog-content">
+        <button class="contact-dialog-close" id="contact-dialog-close" type="button" aria-label="Tutup">×</button>
+        <p class="eyebrow"><span class="eyebrow-line"></span> HUBUNGI KAMI</p>
+        <h2 id="contact-dialog-title">Ada pertanyaan?</h2>
+        <p class="contact-dialog-intro">Hubungi kami melalui salah satu nombor berikut.</p>
+        <div class="contact-number-list">
+          <div class="contact-number">
+            <span id="contact-label-1">Nombor telefon 1</span>
+            <span class="contact-number-placeholder" id="contact-placeholder-1">+60 1X-XXX XXXX</span>
+            <a id="contact-number-1" href="#" hidden></a>
+          </div>
+          <div class="contact-number">
+            <span id="contact-label-2">Nombor telefon 2</span>
+            <span class="contact-number-placeholder" id="contact-placeholder-2">+60 1X-XXX XXXX</span>
+            <a id="contact-number-2" href="#" hidden></a>
+          </div>
+        </div>
+      </div>
+    </dialog>
     </div>
     <script src="config.js"></script>
     <script src="client.js"></script>
