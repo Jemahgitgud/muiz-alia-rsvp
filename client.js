@@ -31,6 +31,7 @@ let invitationOpening = false;
 let audioContext;
 let masterGain;
 let musicEnabled = false;
+let mapLoaded = false;
 const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
 
 const initiallyOpen = new URLSearchParams(window.location.search).get("open") === "1";
@@ -49,7 +50,7 @@ if (!backgroundMusicUrl) {
 
 const mapsUrl = window.RSVP_LOCATION_URL ||
   "https://www.google.com/maps/search/?api=1&query=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu";
-venueMapFrame.src = window.RSVP_MAP_EMBED_URL ||
+const mapEmbedUrl = window.RSVP_MAP_EMBED_URL ||
   "https://maps.google.com/maps?q=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu&output=embed";
 venueLink.href = mapsUrl;
 
@@ -220,6 +221,10 @@ contactTab.addEventListener("click", () => {
 });
 
 locationTab.addEventListener("click", () => {
+  if (!mapLoaded) {
+    venueMapFrame.src = mapEmbedUrl;
+    mapLoaded = true;
+  }
   openDialog(locationDialog);
 });
 
