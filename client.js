@@ -9,6 +9,8 @@ const venueLink = document.querySelector("#venue-link");
 const venueMapFrame = document.querySelector("#venue-map-frame");
 const contactDialog = document.querySelector("#contact-dialog");
 const contactDialogClose = document.querySelector("#contact-dialog-close");
+const locationDialog = document.querySelector("#location-dialog");
+const locationDialogClose = document.querySelector("#location-dialog-close");
 const backgroundMusicUrl = backgroundMusic.dataset.src;
 const rsvpTitle = document.querySelector("#rsvp-title");
 const form = document.querySelector("#rsvp-form");
@@ -49,7 +51,6 @@ const mapsUrl = window.RSVP_LOCATION_URL ||
   "https://www.google.com/maps/search/?api=1&query=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu";
 venueMapFrame.src = window.RSVP_MAP_EMBED_URL ||
   "https://maps.google.com/maps?q=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu&output=embed";
-locationTab.href = mapsUrl;
 venueLink.href = mapsUrl;
 
 function updateMusicToggle() {
@@ -174,42 +175,52 @@ function setContactNumber(index, contact) {
   setContactNumber(index + 1, contact);
 });
 
-contactTab.addEventListener("click", () => {
-  contactDialog.classList.remove("is-closing");
-  contactDialog.showModal();
-});
+function openDialog(dialog) {
+  dialog.classList.remove("is-closing");
+  dialog.showModal();
+}
 
-function closeContactDialog() {
-  if (!contactDialog.open || contactDialog.classList.contains("is-closing")) {
+function closeDialog(dialog) {
+  if (!dialog.open || dialog.classList.contains("is-closing")) {
     return;
   }
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    contactDialog.close();
+    dialog.close();
     return;
   }
-  contactDialog.classList.add("is-closing");
+  dialog.classList.add("is-closing");
   window.setTimeout(() => {
-    if (contactDialog.open) {
-      contactDialog.close();
+    if (dialog.open) {
+      dialog.close();
     }
   }, 220);
 }
 
-contactDialogClose.addEventListener("click", closeContactDialog);
+function setupAnimatedDialog(dialog, closeButton) {
+  closeButton.addEventListener("click", () => closeDialog(dialog));
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeDialog(dialog);
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) {
+      closeDialog(dialog);
+    }
+  });
+  dialog.addEventListener("close", () => {
+    dialog.classList.remove("is-closing");
+  });
+}
 
-contactDialog.addEventListener("cancel", (event) => {
-  event.preventDefault();
-  closeContactDialog();
+setupAnimatedDialog(contactDialog, contactDialogClose);
+setupAnimatedDialog(locationDialog, locationDialogClose);
+
+contactTab.addEventListener("click", () => {
+  openDialog(contactDialog);
 });
 
-contactDialog.addEventListener("click", (event) => {
-  if (event.target === contactDialog) {
-    closeContactDialog();
-  }
-});
-
-contactDialog.addEventListener("close", () => {
-  contactDialog.classList.remove("is-closing");
+locationTab.addEventListener("click", () => {
+  openDialog(locationDialog);
 });
 
 openInvitationButton.addEventListener("click", (event) => {

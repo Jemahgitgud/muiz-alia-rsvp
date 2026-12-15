@@ -142,14 +142,6 @@ body.gate-closed {
   outline-offset: -2px;
 }
 
-.venue-card {
-  width: min(100%, 360px);
-  margin: 0 0 29px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: rgba(255, 253, 248, 0.62);
-}
-
 .venue-map-preview {
   position: relative;
   height: 164px;
@@ -232,8 +224,28 @@ body.gate-closed {
   font-weight: 600;
 }
 
-.venue-card + .reply-by {
-  max-width: 330px;
+.location-dialog {
+  width: min(580px, calc(100vw - 36px));
+}
+
+.location-dialog .venue-map-preview {
+  height: clamp(210px, 42vw, 310px);
+  min-height: 210px;
+  border: 1px solid var(--line);
+}
+
+.location-dialog .venue-caption {
+  padding: 14px 2px 0;
+}
+
+@media (max-width: 600px) {
+  .location-dialog .contact-dialog-content {
+    padding: 30px 20px 24px;
+  }
+
+  .location-dialog .venue-map-preview {
+    height: 230px;
+  }
 }
 
 .contact-dialog {
