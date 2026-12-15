@@ -51,7 +51,7 @@ if (!backgroundMusicUrl) {
 const mapsUrl = window.RSVP_LOCATION_URL ||
   "https://www.google.com/maps/search/?api=1&query=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu";
 const mapEmbedUrl = window.RSVP_MAP_EMBED_URL ||
-  "https://maps.google.com/maps?q=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu&output=embed";
+  venueMapFrame.dataset.src;
 venueLink.href = mapsUrl;
 
 function updateMusicToggle() {

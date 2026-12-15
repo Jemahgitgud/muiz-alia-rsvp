@@ -17,6 +17,6 @@ This folder contains the static wedding invitation front end and its audio asset
 4. Replace the placeholder `og:url` in `index.html` with the GitHub Pages URL, commit the change, and wait for Pages to publish it.
 5. Test the GitHub Pages URL on a phone: tap the wax seal, confirm the music starts, then submit a test RSVP and verify it appears in the sheet.
 
-The bottom navigation contains Hubungi, Lokasi, and RSVP. Lokasi opens an animated dialog with a Google Maps preview; tapping the preview opens the full Google Maps location. The map is kept off the RSVP form. The background track is served from `assets/background-music.mp3`; guests can control it using the music button at the top of the invitation.
+The bottom navigation contains Hubungi, Lokasi, and RSVP. Lokasi opens an animated dialog with an OpenStreetMap preview and a Google Maps link; tapping the preview opens the full Google Maps location. The map is kept off the RSVP form. The background track is served from `assets/background-music.mp3`; guests can control it using the music button at the top of the invitation.
 
 Use the GitHub Pages URL for TinyURL and sharing. Keep using the Apps Script `/exec` URL only as the backend configured in `config.js`.
