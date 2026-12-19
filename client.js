@@ -163,7 +163,6 @@ function startDetailsArtwork() {
   }
   if (mobileArtworkMotionEnabled) {
     svgRoot.classList.add("mobile-motion");
-    revealMobileArtwork(detailsArtwork);
   }
   svgRoot.classList.add("motion-ready", "is-open");
   detailsArtworkStarted = true;
@@ -263,6 +262,13 @@ if (!prefersReducedMotion && "IntersectionObserver" in window) {
     section.classList.add("motion-ready");
     revealObserver.observe(section);
   });
+  if (mobileArtworkMotionEnabled) {
+    const detailsSection = document.querySelector(".v2-details-art");
+    if (detailsSection) {
+      detailsSection.classList.add("motion-ready");
+      revealObserver.observe(detailsSection);
+    }
+  }
   if (detailsArtwork) {
     prepareDetailsArtwork();
     const detailsObserver = new IntersectionObserver((entries, observer) => {

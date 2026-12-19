@@ -1577,9 +1577,29 @@ textarea:focus-visible {
     transition: none;
   }
 
-  #invitation-content.mobile-motion .cover-artwork,
-  #invitation-content.mobile-motion .details-artwork {
+  #invitation-content.mobile-motion .cover-artwork {
     opacity: 0;
+  }
+
+  #invitation-content.mobile-motion .details-artwork {
+    opacity: 1;
+  }
+
+  #invitation-content.mobile-motion .v2-details-art.motion-ready,
+  #invitation-content.mobile-motion .v2-event-art.motion-ready {
+    opacity: 0;
+    transform: none;
+    transition: opacity 650ms ease-out;
+  }
+
+  #invitation-content.mobile-motion .v2-details-art.motion-ready.is-visible,
+  #invitation-content.mobile-motion .v2-event-art.motion-ready.is-visible {
+    opacity: 1;
+  }
+
+  #invitation-content.mobile-motion .v2-event-art.motion-ready .event-art-wrap {
+    opacity: 1;
+    transition: none;
   }
 
   .invitation-gate::before {
