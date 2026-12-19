@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f8f5ef">
+    <meta name="description" content="Jemputan perkahwinan Muiz &amp; Alia. Buka jemputan untuk RSVP.">
+    <meta property="og:title" content="Undangan Perkahwinan Muiz &amp; Alia">
+    <meta property="og:description" content="Jemputan perkahwinan Muiz &amp; Alia. Buka jemputan untuk RSVP.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://jemahgitgud.github.io/muiz-alia-rsvp/">
+    <meta property="og:locale" content="ms_MY">
+    <title>Undangan Perkahwinan Muiz &amp; Alia</title>
+    <link rel="stylesheet" href="styles.css?v=11">
+  </head>
+  <body>
+    <section class="invitation-gate" id="invitation-gate" aria-labelledby="gate-title">
+      <div class="gate-content">
+        <p class="gate-eyebrow"><span aria-hidden="true">✳</span> JEMPUTAN ISTIMEWA BUAT ANDA</p>
+        <h1 id="gate-title">Jemputan,<br><em>terukir dengan kasih.</em></h1>
+        <p class="gate-prompt">Sentuh meterai untuk membuka jemputan</p>
+        <div class="envelope-scene" aria-label="Jemputan perkahwinan di dalam sampul surat">
+          <div class="envelope-back" aria-hidden="true"></div>
+          <div class="envelope-letter" aria-hidden="true">
+            <span class="letter-copy">DENGAN KASIH</span>
+            <span class="letter-mark">✳</span>
+          </div>
+          <svg class="envelope-front" viewBox="0 0 340 200" aria-hidden="true" focusable="false">
+            <path d="M2 2 170 113 338 2v196H2z" fill="#f1e7d7"/>
+            <path d="M2 2 170 112 2 198z" fill="#f5ecde" stroke="#cbb997" stroke-width="1.5"/>
+            <path d="m338 2-168 110 168 86z" fill="#ecdfca" stroke="#c3b18d" stroke-width="1.5"/>
+            <path d="M2 198 170 88l168 110z" fill="#e7d8c2" stroke="#bca981" stroke-linejoin="round" stroke-width="1.5"/>
+            <path d="M3 3h334v194H3z" fill="none" stroke="#c3b18d" stroke-width="1.5"/>
+          </svg>
+          <div class="envelope-flap">
+            <svg class="envelope-flap-art" viewBox="0 0 340 200" aria-hidden="true" focusable="false">
+              <path d="M3 3h334L170 119z" fill="#eadbc5" stroke="#bda981" stroke-linejoin="round" stroke-width="1.5"/>
+              <path d="m18 7 152 101L322 7" fill="none" stroke="#f8f0e2" stroke-opacity=".72" stroke-width="2"/>
+            </svg>
+          <a class="wax-seal" id="open-invitation" href="?open=1#rsvp" aria-label="Buka jemputan perkahwinan Muiz dan Alia"><img class="wax-seal-art" src="assets/wax-seal.png" alt="" draggable="false">
+          </a>
+          </div>
+        </div>
+        <p class="gate-caption">Khas buat anda</p>
+      </div>
+      <span class="gate-corner gate-corner-top" aria-hidden="true">✧</span>
+      <span class="gate-corner gate-corner-bottom" aria-hidden="true">✧</span>
+    </section>
+
+    <div id="invitation-content" hidden aria-hidden="true">
+    <audio id="background-music" preload="none" loop data-src="assets/background-music.mp3"></audio>
+    <button class="music-toggle" id="music-toggle" type="button" aria-pressed="false" aria-label="Hidupkan muzik latar">♫ Muzik ditutup</button>
+    <main>
+      <section class="rsvp-section" id="rsvp" aria-labelledby="rsvp-title">
+        <div class="rsvp-intro">
+          <p class="eyebrow"><span class="eyebrow-line"></span> PERKARA PENTING</p>
+          <h2 id="rsvp-title">Sudi hadir<br><em>ke majlis kami?</em></h2>
+          <p>Maklumkan kepada kami jika anda dapat hadir. Kami amat berbesar hati menyambut kehadiran anda.</p>
+          <div class="reply-by">
+            <span aria-hidden="true">✳</span>
+            <p>Mohon sahkan kehadiran<br><strong>seawal yang mungkin</strong></p>
+          </div>
+        </div>
+
+        <form class="rsvp-form" id="rsvp-form" action="" method="post" target="rsvp-response">
+          <div class="form-heading">
+            <span class="form-number">01 — 04</span>
+            <span>JAWAPAN ANDA</span>
+          </div>
+          <label class="field-label" for="guest-name">Nama penuh <span aria-hidden="true">*</span></label>
+          <input id="guest-name" name="name" type="text" autocomplete="name" maxlength="120" placeholder="Nama seperti di kad jemputan" required>
+
+          <label class="field-label" for="guest-email">Alamat e-mel <span aria-hidden="true">*</span></label>
+          <input id="guest-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+
+          <fieldset class="attendance-field">
+            <legend class="field-label">Adakah anda akan hadir? <span aria-hidden="true">*</span></legend>
+            <div class="attendance-options">
+              <label class="choice"><input type="radio" name="attending" value="yes" required><span>Ya, saya akan hadir</span></label>
+              <label class="choice"><input type="radio" name="attending" value="no"><span>Maaf, saya tidak dapat hadir</span></label>
+            </div>
+          </fieldset>
+
+          <div class="acceptance-followup" id="acceptance-followup" aria-hidden="true" hidden>
+            <p class="followup-heading">SEDIKIT LAGI</p>
+            <div class="guest-count-field">
+              <label class="field-label" for="guest-count">Berapa orang dalam rombongan anda?</label>
+              <select id="guest-count" name="guestCount" disabled>
+                <option value="1">Saya seorang</option>
+                <option value="2">2 orang</option>
+                <option value="3">3 orang</option>
+                <option value="4">4 orang</option>
+                <option value="5">5 orang</option>
+                <option value="6">6 orang</option>
+                <option value="7">7 orang</option>
+                <option value="8">8 orang</option>
+              </select>
+            </div>
+            <label class="field-label" for="message">Catatan untuk pasangan <span class="optional-label">PILIHAN</span></label>
+            <textarea id="message" name="message" rows="3" maxlength="500" placeholder="Titipkan ucapan buat pasangan..." disabled></textarea>
+          </div>
+
+          <button class="button button-dark submit-button" id="submit-button" type="submit">
+            <span>Hantar jawapan</span><span aria-hidden="true">↗</span>
+          </button>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          <p class="form-footnote">Maklumat anda hanya akan digunakan untuk urusan majlis.</p>
+        </form>
+        <iframe class="response-frame" name="rsvp-response" title="Pengesahan jawapan RSVP" tabindex="-1"></iframe>
+      </section>
+    </main>
+    <nav class="bottom-nav" aria-label="Navigasi jemputan">
+      <button class="bottom-nav-item" id="contact-tab" type="button" aria-haspopup="dialog" aria-controls="contact-dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.8 9.5 8l-2 1.8c1.1 2.3 2.9 4.1 5.2 5.2l1.8-2 4.2 2.3-.6 4c-.1.7-.8 1.2-1.5 1.2C9.2 20.5 3.5 14.8 3.5 7.4c0-.7.5-1.4 1.2-1.5l2.5-.4Z"/></svg>
+        <span>Hubungi</span>
+      </button>
+      <button class="bottom-nav-item" id="location-tab" type="button" aria-haspopup="dialog" aria-controls="location-dialog" aria-label="Lihat lokasi majlis">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.2 10.1c0 5.1-7.2 11-7.2 11s-7.2-5.9-7.2-11a7.2 7.2 0 1 1 14.4 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <span>Lokasi</span>
+      </button>
+      <a class="bottom-nav-item is-current" id="rsvp-tab" href="#rsvp" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 8.5 12 3l8.5 5.5v11h-17v-11Z"/><path d="m3.8 9 8.2 5.2L20.2 9M8.2 10.5h7.6"/></svg>
+        <span>RSVP</span>
+      </a>
+    </nav>
+    <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title">
+      <div class="contact-dialog-content">
+        <button class="contact-dialog-close" id="contact-dialog-close" type="button" aria-label="Tutup">×</button>
+        <p class="eyebrow"><span class="eyebrow-line"></span> HUBUNGI KAMI</p>
+        <h2 id="contact-dialog-title">Ada pertanyaan?</h2>
+        <p class="contact-dialog-intro">Hubungi kami melalui salah satu nombor berikut.</p>
+        <div class="contact-number-list">
+          <div class="contact-number">
+            <span id="contact-label-1">Nombor telefon 1</span>
+            <span class="contact-number-placeholder" id="contact-placeholder-1">+60 1X-XXX XXXX</span>
+            <a id="contact-number-1" href="#" hidden></a>
+          </div>
+          <div class="contact-number">
+            <span id="contact-label-2">Nombor telefon 2</span>
+            <span class="contact-number-placeholder" id="contact-placeholder-2">+60 1X-XXX XXXX</span>
+            <a id="contact-number-2" href="#" hidden></a>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <dialog class="contact-dialog location-dialog" id="location-dialog" aria-labelledby="location-dialog-title">
+      <div class="contact-dialog-content">
+        <button class="contact-dialog-close" id="location-dialog-close" type="button" aria-label="Tutup">×</button>
+        <p class="eyebrow"><span class="eyebrow-line"></span> LOKASI MAJLIS</p>
+        <h2 id="location-dialog-title">Jumpa anda di sana</h2>
+        <p class="contact-dialog-intro location-dialog-intro">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.2 10.1c0 5.1-7.2 11-7.2 11s-7.2-5.9-7.2-11a7.2 7.2 0 1 1 14.4 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+          <span>Perkarangan Muzium Negeri Terengganu, Kuala Terengganu.</span>
+        </p>
+        <div class="venue-map-preview location-map-preview">
+          <iframe
+            class="venue-map-frame"
+            id="venue-map-frame"
+            data-src="https://www.openstreetmap.org/export/embed.html?bbox=103.094%2C5.312%2C103.110%2C5.326&amp;layer=mapnik&amp;marker=5.3185729%2C103.1021128"
+            title="Peta Perkarangan Muzium Negeri Terengganu"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        <a class="venue-map-open" id="venue-link" href="https://www.google.com/maps/search/?api=1&amp;query=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu" target="_blank" rel="noopener noreferrer" aria-label="Buka Perkarangan Muzium Negeri Terengganu di Google Maps">
+          <span>Buka dalam Google Maps</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </dialog>
+    </div>
+    <script src="config.js?v=7"></script>
+    <script src="client.js?v=6"></script>
+  </body>
+</html>
