@@ -590,8 +590,10 @@ function startBackgroundMusic() {
   if (!backgroundMusicUrl) {
     return;
   }
-  backgroundMusic.crossOrigin = "anonymous";
-  backgroundMusic.src = backgroundMusicUrl;
+  if (!backgroundMusic.hasAttribute("src")) {
+    backgroundMusic.crossOrigin = "anonymous";
+    backgroundMusic.src = backgroundMusicUrl;
+  }
   musicEnabled = true;
   updateMusicToggle();
   musicToggle.removeAttribute("title");
@@ -626,6 +628,19 @@ musicToggle.addEventListener("click", () => {
     startBackgroundMusic();
   }
 });
+
+function pauseBackgroundMusicWhenHidden() {
+  if (musicEnabled) {
+    stopBackgroundMusic();
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    pauseBackgroundMusicWhenHidden();
+  }
+});
+window.addEventListener("pagehide", pauseBackgroundMusicWhenHidden);
 
 function setContactNumber(index, contact) {
   const label = document.querySelector("#contact-label-" + index);
@@ -663,13 +678,19 @@ function setContactNumber(index, contact) {
   setContactNumber(index + 1, contact);
 });
 
-function createWishCard(message) {
+function createWishCard(wish) {
   const card = document.createElement("article");
   card.className = "wish-card";
   card.setAttribute("role", "listitem");
   const text = document.createElement("p");
-  text.textContent = message;
+  text.textContent = wish.message;
   card.append(text);
+  if (typeof wish.name === "string" && wish.name.trim()) {
+    const name = document.createElement("p");
+    name.className = "wish-author";
+    name.textContent = wish.name.trim().slice(0, 120);
+    card.append(name);
+  }
   return card;
 }
 
@@ -689,7 +710,10 @@ function renderPublicWishes(wishes) {
   const cards = wishes
     .filter((wish) => wish && typeof wish.message === "string" && wish.message.trim())
     .slice(0, 50)
-    .map((wish) => createWishCard(wish.message.trim().slice(0, 500)));
+    .map((wish) => createWishCard({
+      message: wish.message.trim().slice(0, 500),
+      name: typeof wish.name === "string" ? wish.name : ""
+    }));
   wishesTrack.replaceChildren(...cards);
   wishesCarousel.hidden = cards.length === 0;
   if (cards.length) {

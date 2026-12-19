@@ -1592,6 +1592,8 @@ textarea:focus-visible {
 
 .wish-card {
   display: flex;
+  flex-direction: column;
+  gap: 12px;
   min-height: 160px;
   flex: 0 0 84%;
   align-items: center;
@@ -1614,6 +1616,13 @@ textarea:focus-visible {
   text-align: center;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.wish-card .wish-author {
+  color: rgba(234, 217, 157, 0.76);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
 }
 
 .wishes-status,

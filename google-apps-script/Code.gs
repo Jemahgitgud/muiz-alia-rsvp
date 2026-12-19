@@ -64,7 +64,9 @@ function doPost(event) {
     if (attending === "yes" && (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 8)) {
       return resultPage_(false, "Bilangan tetamu mestilah antara 1 hingga 8 orang.", submissionId);
     }
-    const publicWish = attending === "yes" && message && data.publishWish === "yes" ? "yes" : "";
+    const publicWish = attending === "yes" && message
+      ? normalizePublicWish_(data.publishWish)
+      : "";
 
     lock = LockService.getScriptLock();
     lock.waitLock(10000);
@@ -244,7 +246,7 @@ function findMatchingSubmission_(sheet, submission) {
     ) {
       return {
         rowNumber: index + 2,
-        publicWish: String(row[8] || "").toLowerCase() === "yes" ? "yes" : ""
+        publicWish: normalizePublicWish_(row[8])
       };
     }
   }
@@ -258,6 +260,11 @@ function normalizeName_(value) {
 
 function normalizeMessage_(value) {
   return String(value || "").trim().replace(/\s+/g, " ");
+}
+
+function normalizePublicWish_(value) {
+  const permission = String(value || "").trim().toLowerCase();
+  return permission === "yes" || permission === "named" ? permission : "";
 }
 
 function publicWishesResponse_(callback) {
@@ -296,10 +303,11 @@ function getPublicWishes_() {
 
   const columnCount = Math.max(sheet.getLastColumn(), HEADERS.length);
   const headers = sheet.getRange(1, 1, 1, columnCount).getDisplayValues()[0];
+  const nameIndex = headers.indexOf("Name");
   const messageIndex = headers.indexOf("Message");
   const publicWishIndex = headers.indexOf("Public wish");
-  if (messageIndex < 0 || publicWishIndex < 0) {
-    throw new Error("The RSVP sheet is missing the Message or Public wish column.");
+  if (nameIndex < 0 || messageIndex < 0 || publicWishIndex < 0) {
+    throw new Error("The RSVP sheet is missing the Name, Message, or Public wish column.");
   }
 
   const firstDataRow = Math.max(2, lastRow - 499);
@@ -310,12 +318,26 @@ function getPublicWishes_() {
     columnCount
   ).getDisplayValues();
   return rows
-    .filter((row) => String(row[publicWishIndex] || "").toLowerCase() === "yes")
-    .map((row) => String(row[messageIndex] || "").trim())
+    .map((row) => {
+      const permission = normalizePublicWish_(row[publicWishIndex]);
+      const message = String(row[messageIndex] || "").trim();
+      if (!message || !permission) {
+        return null;
+      }
+
+      const wish = { message: message.slice(0, 500) };
+      if (permission === "named") {
+        const name = String(row[nameIndex] || "").trim();
+        if (!name) {
+          return null;
+        }
+        wish.name = name.slice(0, 120);
+      }
+      return wish;
+    })
     .filter(Boolean)
     .slice(-50)
-    .reverse()
-    .map((message) => ({ message: message.slice(0, 500) }));
+    .reverse();
 }
 
 function getSheet_() {

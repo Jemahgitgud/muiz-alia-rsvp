@@ -95,8 +95,10 @@ function startBackgroundMusic() {
   if (!backgroundMusicUrl) {
     return;
   }
-  backgroundMusic.crossOrigin = "anonymous";
-  backgroundMusic.src = backgroundMusicUrl;
+  if (!backgroundMusic.hasAttribute("src")) {
+    backgroundMusic.crossOrigin = "anonymous";
+    backgroundMusic.src = backgroundMusicUrl;
+  }
   musicEnabled = true;
   updateMusicToggle();
   musicToggle.removeAttribute("title");
@@ -131,6 +133,19 @@ musicToggle.addEventListener("click", () => {
     startBackgroundMusic();
   }
 });
+
+function pauseBackgroundMusicWhenHidden() {
+  if (musicEnabled) {
+    stopBackgroundMusic();
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    pauseBackgroundMusicWhenHidden();
+  }
+});
+window.addEventListener("pagehide", pauseBackgroundMusicWhenHidden);
 
 openInvitationButton.addEventListener("click", (event) => {
   event.preventDefault();
