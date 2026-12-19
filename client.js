@@ -17,7 +17,10 @@ if (rsvpWebAppUrl) {
 }
 const statusMessage = document.querySelector("#form-status");
 const submitButton = document.querySelector("#submit-button");
-const responseFrame = document.querySelector('iframe[name="rsvp-response"]');
+const submissionIdField = document.createElement("input");
+submissionIdField.type = "hidden";
+submissionIdField.name = "submissionId";
+form.appendChild(submissionIdField);
 const acceptanceFollowup = document.querySelector("#acceptance-followup");
 const guestCount = document.querySelector("#guest-count");
 const messageField = document.querySelector("#message");
@@ -907,19 +910,34 @@ form.addEventListener("submit", (event) => {
     setFormStatus("Pautan RSVP belum ditetapkan. Sila hubungi pasangan.", "error");
     return;
   }
+  const randomValues = new Uint8Array(16);
+  window.crypto.getRandomValues(randomValues);
+  submissionIdField.value = Array.from(
+    randomValues,
+    (value) => value.toString(16).padStart(2, "0")
+  ).join("");
   submitButton.disabled = true;
   setFormStatus("Menghantar jawapan anda…", "success");
   clearTimeout(responseTimeout);
   responseTimeout = window.setTimeout(() => {
     submitButton.disabled = false;
-    setFormStatus("Jawapan anda belum dapat disahkan. Sila cuba lagi.", "error");
+    setFormStatus(
+      "Jawapan anda mungkin telah disimpan, tetapi belum dapat disahkan. Semak dengan pasangan sebelum menghantar semula.",
+      "error"
+    );
   }, 30000);
 });
 
 window.addEventListener("message", (event) => {
-  if (event.source !== responseFrame.contentWindow ||
+  const isAppsScriptOrigin = event.origin === "null" ||
+    event.origin === "https://script.google.com" ||
+    event.origin === "https://googleusercontent.com" ||
+    event.origin.endsWith(".googleusercontent.com");
+  if (!isAppsScriptOrigin ||
       !event.data ||
-      event.data.type !== "rsvp-submit-result") {
+      event.data.type !== "rsvp-submit-result" ||
+      event.data.submissionId !== submissionIdField.value ||
+      !submissionIdField.value) {
     return;
   }
 

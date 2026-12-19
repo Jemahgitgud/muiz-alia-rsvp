@@ -40,8 +40,10 @@ function setupSheet() {
 function doPost(event) {
   let lock;
   let lockAcquired = false;
+  let submissionId = "";
   try {
     const data = (event && event.parameter) || {};
+    submissionId = cleanText_(data.submissionId, 64);
     const name = cleanText_(data.name, 120);
     const phone = cleanText_(data.phone, 32);
     const phoneDigits = phone.replace(/\D/g, "");
@@ -52,15 +54,15 @@ function doPost(event) {
       phoneDigits.length <= 15;
 
     if (!name || !phoneIsValid) {
-      return resultPage_(false, "Sila masukkan nama dan nombor telefon yang sah.");
+      return resultPage_(false, "Sila masukkan nama dan nombor telefon yang sah.", submissionId);
     }
     if (attending !== "yes" && attending !== "no") {
-      return resultPage_(false, "Sila pilih sama ada anda akan hadir.");
+      return resultPage_(false, "Sila pilih sama ada anda akan hadir.", submissionId);
     }
 
     const guestCount = attending === "yes" ? Number(data.guestCount) : 0;
     if (attending === "yes" && (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 8)) {
-      return resultPage_(false, "Bilangan tetamu mestilah antara 1 hingga 8 orang.");
+      return resultPage_(false, "Bilangan tetamu mestilah antara 1 hingga 8 orang.", submissionId);
     }
     const publicWish = attending === "yes" && message && data.publishWish === "yes" ? "yes" : "";
 
@@ -81,13 +83,14 @@ function doPost(event) {
       publicWish
     ]);
 
-    return resultPage_(true, "");
+    return resultPage_(true, "", submissionId);
   } catch (error) {
     const errorReference = Utilities.getUuid().slice(0, 8);
     console.error("RSVP submission failed (" + errorReference + "):", error);
     return resultPage_(
       false,
-      "Maaf, jawapan anda tidak dapat disimpan buat masa ini. Sila cuba lagi atau maklumkan kepada pasangan dengan kod rujukan " + errorReference + "."
+      "Maaf, jawapan anda tidak dapat disimpan buat masa ini. Sila cuba lagi atau maklumkan kepada pasangan dengan kod rujukan " + errorReference + ".",
+      submissionId
     );
   } finally {
     if (lockAcquired) {
@@ -197,15 +200,16 @@ function safeCellText_(value) {
   return /^[=+\-@]/.test(value.trimStart()) ? "'" + value : value;
 }
 
-function resultPage_(ok, message) {
+function resultPage_(ok, message, submissionId) {
   const result = JSON.stringify({
     type: "rsvp-submit-result",
     ok: ok,
-    message: message
+    message: message,
+    submissionId: submissionId
   }).replace(/</g, "\\u003c");
 
   const html = "<!doctype html><html><head><meta charset=\"utf-8\"></head><body>" +
-    "<script>window.parent.postMessage(" + result + ", \"*\");</script>" +
+    "<script>window.top.postMessage(" + result + ", \"*\");</script>" +
     "</body></html>";
   return HtmlService.createHtmlOutput(html)
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
