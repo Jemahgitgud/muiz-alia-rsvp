@@ -65,6 +65,8 @@ let coverArtworkLoadPending = false;
 let detailsArtworkStarted = false;
 let detailsArtworkLoadPending = false;
 let detailsArtworkStartPending = false;
+let detailsArtworkMotionLayers = null;
+let detailsArtworkMotionPrepared = false;
 let eventArtworkStarted = false;
 let eventArtworkPrepared = false;
 let eventArtworkLoadPending = false;
@@ -121,6 +123,46 @@ function getDetailsSvgRoot() {
   return svgRoot && svgRoot.id === "Details" ? svgRoot : null;
 }
 
+function getDetailsArtworkMotionLayers(svgRoot) {
+  const groups = Array.from(svgRoot.children).filter((element) => element.localName === "g");
+  const ornamentGroups = groups.filter((group) => {
+    const children = Array.from(group.children);
+    return children.length === 4 && children.every((child) => child.localName === "path");
+  });
+  const calligraphyGroup = groups.find((group) => {
+    const children = Array.from(group.children);
+    return children.length > 20 && children.every((child) => child.localName === "path");
+  });
+  const textBlocks = groups.filter((group) =>
+    Array.from(group.children).some((child) => child.localName === "g")
+  );
+  if (ornamentGroups.length !== 2 || !calligraphyGroup || textBlocks.length !== 2) {
+    return null;
+  }
+  return { ornamentGroups, calligraphyGroup, textBlocks };
+}
+
+function getDetailsArtworkTextLines(textBlock) {
+  const lineItems = Array.from(textBlock.children)
+    .filter((element) => element.localName === "g")
+    .map((element) => {
+      const bounds = element.getBBox();
+      return { element, centerY: bounds.y + bounds.height / 2 };
+    })
+    .sort((left, right) => left.centerY - right.centerY);
+  const lines = [];
+  lineItems.forEach((item) => {
+    let line = lines.find((candidate) => Math.abs(candidate.centerY - item.centerY) < 18);
+    if (!line) {
+      line = { centerY: item.centerY, items: [] };
+      lines.push(line);
+    }
+    line.items.push(item);
+    line.centerY = line.items.reduce((sum, current) => sum + current.centerY, 0) / line.items.length;
+  });
+  return lines.map((line) => line.items.map((item) => item.element));
+}
+
 function waitForDetailsArtworkLoad() {
   if (detailsArtworkLoadPending || !detailsArtwork) {
     return;
@@ -137,7 +179,7 @@ function waitForDetailsArtworkLoad() {
 }
 
 function prepareDetailsArtwork() {
-  if (prefersReducedMotion || !detailsArtwork) {
+  if (prefersReducedMotion || !detailsArtwork || detailsArtworkMotionPrepared) {
     return;
   }
   const svgRoot = getDetailsSvgRoot();
@@ -145,10 +187,42 @@ function prepareDetailsArtwork() {
     waitForDetailsArtworkLoad();
     return;
   }
+  detailsArtworkMotionLayers = getDetailsArtworkMotionLayers(svgRoot);
+  if (!detailsArtworkMotionLayers) {
+    console.warn(
+      "Details SVG animation layers were not found; showing the artwork without its internal animation."
+    );
+    svgRoot.classList.add("motion-ready");
+    detailsArtworkMotionPrepared = true;
+    return;
+  }
+  detailsArtworkMotionLayers.ornamentGroups.forEach((group) => {
+    group.classList.add("details-ornament");
+    Array.from(group.children).forEach((path) => {
+      path.setAttribute("pathLength", "1");
+      path.style.stroke = "#cf9e3f";
+      path.style.strokeWidth = "2.4";
+      path.style.strokeOpacity = "0.55";
+      path.style.strokeDasharray = "1";
+      path.style.strokeDashoffset = "1";
+      path.style.fillOpacity = "0";
+    });
+  });
+  detailsArtworkMotionLayers.calligraphyGroup.classList.add("details-text-unit");
+  detailsArtworkMotionLayers.calligraphyGroup.style.opacity = "0";
+  detailsArtworkMotionLayers.textBlocks.forEach((block) => {
+    Array.from(block.children)
+      .filter((element) => element.localName === "g")
+      .forEach((line) => {
+        line.classList.add("details-text-line");
+        line.style.opacity = "0";
+      });
+  });
   if (mobileArtworkMotionEnabled) {
     svgRoot.classList.add("mobile-motion");
   }
   svgRoot.classList.add("motion-ready");
+  detailsArtworkMotionPrepared = true;
 }
 
 function startDetailsArtwork() {
@@ -161,10 +235,79 @@ function startDetailsArtwork() {
     waitForDetailsArtworkLoad();
     return;
   }
+  if (!detailsArtworkMotionPrepared) {
+    prepareDetailsArtwork();
+  }
+  if (!detailsArtworkMotionLayers) {
+    if (detailsArtworkMotionPrepared) {
+      detailsArtworkStarted = true;
+    } else {
+      detailsArtworkStartPending = true;
+      waitForDetailsArtworkLoad();
+    }
+    return;
+  }
   if (mobileArtworkMotionEnabled) {
     svgRoot.classList.add("mobile-motion");
   }
   svgRoot.classList.add("motion-ready", "is-open");
+  const ornaments = detailsArtworkMotionLayers.ornamentGroups
+    .slice()
+    .sort((left, right) => left.getBBox().y - right.getBBox().y);
+  const topDelays = mobileArtworkMotionEnabled ? [0, 0.4, 0.8, 1.2] : [0, 0.16, 0.33, 0.49];
+  const bottomDelays = mobileArtworkMotionEnabled ? [0.2, 0.6, 1, 1.4] : [0.66, 0.82, 0.99, 1.15];
+  const ornamentDuration = mobileArtworkMotionEnabled ? 1450 : 2200;
+  ornaments.forEach((group, groupIndex) => {
+    const delays = groupIndex === 0 ? topDelays : bottomDelays;
+    Array.from(group.children).forEach((path, pathIndex) => {
+      path.animate(
+        [
+          { strokeDashoffset: 1, fillOpacity: 0 },
+          { strokeDashoffset: 0, fillOpacity: 0, offset: 0.82 },
+          { strokeDashoffset: 0, fillOpacity: 1 }
+        ],
+        {
+          duration: ornamentDuration,
+          delay: delays[pathIndex] * 1000,
+          easing: "cubic-bezier(.2, .7, .25, 1)",
+          fill: "forwards"
+        }
+      );
+    });
+  });
+  const [mainTextLines, coupleTextLines] = detailsArtworkMotionLayers.textBlocks
+    .map(getDetailsArtworkTextLines);
+  const textUnits = [[detailsArtworkMotionLayers.calligraphyGroup]];
+  if (mainTextLines.length === 8 && coupleTextLines.length === 3) {
+    textUnits.push(
+      mainTextLines[0],
+      mainTextLines.slice(1, 3).flat(),
+      mainTextLines.slice(3).flat(),
+      coupleTextLines.flat()
+    );
+  } else {
+    console.warn("Details SVG text lines changed; fading each line independently.");
+    textUnits.push(...mainTextLines, ...coupleTextLines);
+  }
+  for (let index = textUnits.length - 1; index > 0; index--) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [textUnits[index], textUnits[randomIndex]] = [textUnits[randomIndex], textUnits[index]];
+  }
+  const textFadeDuration = mobileArtworkMotionEnabled ? 650 : 1100;
+  const finalOrnamentDelay = Math.max(...topDelays, ...bottomDelays) * 1000 + ornamentDuration;
+  textUnits.forEach((line, index) => {
+    line.forEach((element) => {
+      element.animate(
+        [{ opacity: 0 }, { opacity: 1 }],
+        {
+          duration: textFadeDuration,
+          delay: finalOrnamentDelay + index * 240,
+          easing: "ease-out",
+          fill: "forwards"
+        }
+      );
+    });
+  });
   detailsArtworkStarted = true;
 }
 
@@ -278,7 +421,7 @@ if (!prefersReducedMotion && "IntersectionObserver" in window) {
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.35 });
+    }, { threshold: 0.15 });
     detailsObserver.observe(detailsArtwork);
   }
 }
