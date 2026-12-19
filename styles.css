@@ -1589,7 +1589,7 @@ textarea:focus-visible {
   #invitation-content.mobile-motion .v2-event-art.motion-ready {
     opacity: 0;
     transform: none;
-    transition: opacity 650ms ease-out;
+    transition: opacity 1000ms ease-out;
   }
 
   #invitation-content.mobile-motion .v2-details-art.motion-ready.is-visible,

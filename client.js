@@ -257,7 +257,7 @@ if (!prefersReducedMotion && "IntersectionObserver" in window) {
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.12 });
+  }, { threshold: mobileArtworkMotionEnabled ? 0.15 : 0.12 });
   revealSections.forEach((section) => {
     section.classList.add("motion-ready");
     revealObserver.observe(section);
