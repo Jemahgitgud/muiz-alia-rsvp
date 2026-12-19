@@ -71,11 +71,26 @@ function doPost(event) {
     lockAcquired = true;
     const sheet = getSheet_();
     ensureSheetHeaders_(sheet);
+    const attendingLabel = attending === "yes" ? "Joyfully accepts" : "Regretfully declines";
+    const duplicate = findMatchingSubmission_(sheet, {
+      name: name,
+      phoneDigits: phoneDigits,
+      attendingLabel: attendingLabel,
+      guestCount: guestCount,
+      message: message
+    });
+    if (duplicate) {
+      if (duplicate.publicWish !== publicWish) {
+        sheet.getRange(duplicate.rowNumber, 9).setValue(publicWish);
+      }
+      return resultPage_(true, "", submissionId);
+    }
+
     sheet.appendRow([
       new Date(),
       safeCellText_(name),
       "",
-      attending === "yes" ? "Joyfully accepts" : "Regretfully declines",
+      attendingLabel,
       guestCount,
       "",
       safeCellText_(message),
@@ -115,6 +130,39 @@ function ensureSheetHeaders_(sheet) {
   if (currentHeaders[2] === "Email") {
     sheet.getRange(1, 3).setValue("Email (legacy)");
   }
+
+  const dietaryNeedsHeader = String(currentHeaders[5] || "").trim();
+  const messageHeader = String(currentHeaders[6] || "").trim();
+  if (dietaryNeedsHeader === "Message" && !messageHeader) {
+    const dataRowCount = sheet.getLastRow() - 1;
+    if (dataRowCount > 0) {
+      const oldMessageColumns = sheet.getRange(2, 6, dataRowCount, 2).getValues();
+      const migratedMessages = oldMessageColumns.map((row) => {
+        if (row[0] && row[1] && String(row[0]) !== String(row[1])) {
+          throw new Error("Columns F and G contain conflicting messages; no message data was moved.");
+        }
+        return [row[1] || row[0] || ""];
+      });
+      sheet.getRange(2, 7, dataRowCount, 1).setValues(migratedMessages);
+      sheet.getRange(2, 6, dataRowCount, 1).clearContent();
+    }
+    sheet.getRange(1, 6).setValue("Dietary needs");
+    sheet.getRange(1, 7).setValue("Message");
+  } else {
+    if (dietaryNeedsHeader && dietaryNeedsHeader !== "Dietary needs") {
+      throw new Error("Column F must be labeled Dietary needs or Message before RSVP updates can be saved.");
+    }
+    if (messageHeader && messageHeader !== "Message") {
+      throw new Error("Column G must be labeled Message before RSVP updates can be saved.");
+    }
+    if (!dietaryNeedsHeader) {
+      sheet.getRange(1, 6).setValue("Dietary needs");
+    }
+    if (!messageHeader) {
+      sheet.getRange(1, 7).setValue("Message");
+    }
+  }
+
   if (currentHeaders[7] && currentHeaders[7] !== "Phone") {
     throw new Error("Column H must be empty or labeled Phone before RSVP updates can be saved.");
   }
@@ -127,6 +175,41 @@ function ensureSheetHeaders_(sheet) {
   if (!currentHeaders[8]) {
     sheet.getRange(1, 9).setValue("Public wish");
   }
+}
+
+function findMatchingSubmission_(sheet, submission) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    return null;
+  }
+
+  const rows = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
+  for (let index = rows.length - 1; index >= 0; index -= 1) {
+    const row = rows[index];
+    const rowPhoneDigits = String(row[7] || "").replace(/\D/g, "");
+    if (
+      normalizeName_(row[1]) === normalizeName_(submission.name) &&
+      rowPhoneDigits === submission.phoneDigits &&
+      String(row[3] || "") === submission.attendingLabel &&
+      Number(row[4] || 0) === submission.guestCount &&
+      normalizeMessage_(row[6]) === normalizeMessage_(submission.message)
+    ) {
+      return {
+        rowNumber: index + 2,
+        publicWish: String(row[8] || "").toLowerCase() === "yes" ? "yes" : ""
+      };
+    }
+  }
+
+  return null;
+}
+
+function normalizeName_(value) {
+  return String(value || "").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function normalizeMessage_(value) {
+  return String(value || "").trim().replace(/\s+/g, " ");
 }
 
 function publicWishesResponse_(callback) {
