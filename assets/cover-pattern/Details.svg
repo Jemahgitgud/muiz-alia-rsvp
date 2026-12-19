@@ -166,7 +166,7 @@
       #Details.mobile-motion.motion-ready .details-ornament,
       #Details.mobile-motion.motion-ready .details-calligraphy,
       #Details.mobile-motion.motion-ready .details-frame {
-        opacity: 0;
+        opacity: 1;
       }
       #Details.mobile-motion.motion-ready .details-ornament path,
       #Details.mobile-motion.motion-ready .details-calligraphy path,
@@ -180,17 +180,11 @@
       #Details.mobile-motion.is-open .details-ornament,
       #Details.mobile-motion.is-open .details-calligraphy,
       #Details.mobile-motion.is-open .details-frame {
-        animation: details-art-fade 800ms ease-out both;
-      }
-      #Details.mobile-motion.is-open #details-ornament-bottom {
-        animation-delay: 180ms;
+        animation: none;
       }
       #Details.mobile-motion.is-open .details-text {
-        animation: details-text-in 700ms ease-out 500ms both;
-      }
-      @keyframes details-art-fade {
-        from { opacity: 0; }
-        to { opacity: 1; }
+        animation: none;
+        opacity: 1;
       }
     </style></defs>
   <g id="details-ornament-top" class="details-ornament">

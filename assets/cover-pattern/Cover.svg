@@ -115,14 +115,12 @@
         stroke-dashoffset: 0;
       }
       #Cover.mobile-motion.is-open .cover-ornament {
-        animation: cover-ornament-fade 800ms ease-out both;
+        animation: none;
+        opacity: 1;
       }
-      #Cover.mobile-motion.is-open #cover-ornament-bottom {
-        animation-delay: 180ms;
-      }
-      @keyframes cover-ornament-fade {
-        from { opacity: 0; }
-        to { opacity: 1; }
+      #Cover.mobile-motion.is-open .cover-text {
+        animation: none;
+        opacity: 1;
       }
     </style>
   <path class="cls-4" d="M730,1640h-380c-82.8,0-160.65-32.25-219.2-90.8s-90.8-136.4-90.8-219.2V40h1000v1290c0,82.8-32.25,160.65-90.8,219.2s-136.4,90.8-219.2,90.8ZM60,60v1270c0,159.91,130.09,290,290,290h380c159.91,0,290-130.09,290-290V60H60Z" />
