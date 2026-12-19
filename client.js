@@ -3,16 +3,13 @@ const openInvitationButton = document.querySelector("#open-invitation");
 const invitationContent = document.querySelector("#invitation-content");
 const backgroundMusic = document.querySelector("#background-music");
 const musicToggle = document.querySelector("#music-toggle");
-const contactTab = document.querySelector("#contact-tab");
-const locationTab = document.querySelector("#location-tab");
-const venueLink = document.querySelector("#venue-link");
-const venueMapFrame = document.querySelector("#venue-map-frame");
+const contactButton = document.querySelector("#contact-button");
+const eventMapLink = document.querySelector("#event-map-link");
+const eventArtwork = document.querySelector(".event-artwork");
 const contactDialog = document.querySelector("#contact-dialog");
 const contactDialogClose = document.querySelector("#contact-dialog-close");
-const locationDialog = document.querySelector("#location-dialog");
-const locationDialogClose = document.querySelector("#location-dialog-close");
 const backgroundMusicUrl = backgroundMusic.dataset.src;
-const rsvpTitle = document.querySelector("#rsvp-title");
+const invitationTitle = document.querySelector("#v2-couple-title");
 const form = document.querySelector("#rsvp-form");
 const rsvpWebAppUrl = window.RSVP_WEB_APP_URL || "";
 if (rsvpWebAppUrl) {
@@ -24,14 +21,13 @@ const responseFrame = document.querySelector('iframe[name="rsvp-response"]');
 const acceptanceFollowup = document.querySelector("#acceptance-followup");
 const guestCount = document.querySelector("#guest-count");
 const followupFields = acceptanceFollowup.querySelectorAll("select, textarea");
-const FOLLOWUP_TRANSITION_MS = 800;
+const FOLLOWUP_TRANSITION_MS = 600;
 let responseTimeout;
 let followupHideTimeout;
 let invitationOpening = false;
 let audioContext;
 let masterGain;
 let musicEnabled = false;
-let mapLoaded = false;
 const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
 
 const initiallyOpen = new URLSearchParams(window.location.search).get("open") === "1";
@@ -39,8 +35,211 @@ invitationGate.hidden = initiallyOpen;
 invitationContent.hidden = !initiallyOpen;
 invitationContent.setAttribute("aria-hidden", String(!initiallyOpen));
 
+if (initiallyOpen) {
+  invitationContent.classList.add("is-open");
+  if (window.location.hash === "#rsvp") {
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+}
+
 if (!invitationGate.hidden) {
   document.body.classList.add("gate-closed");
+}
+
+const revealSections = document.querySelectorAll(".v2-details:not(.v2-details-art), .v2-event, .rsvp-section");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pageFlagWaveAnimation = document.querySelector("#page-flag-wave-motion");
+const coverArtwork = document.querySelector(".cover-artwork");
+const detailsArtwork = document.querySelector(".details-artwork");
+let pageFlagWaveStarted = false;
+let coverArtworkStarted = false;
+let coverArtworkLoadPending = false;
+let detailsArtworkStarted = false;
+let detailsArtworkLoadPending = false;
+let detailsArtworkStartPending = false;
+let eventArtworkStarted = false;
+let eventArtworkPrepared = false;
+let eventArtworkLoadPending = false;
+let eventArtworkStartPending = false;
+
+function startPageFlagWave() {
+  if (prefersReducedMotion || pageFlagWaveStarted || !pageFlagWaveAnimation) {
+    return;
+  }
+  pageFlagWaveAnimation.beginElement();
+  pageFlagWaveStarted = true;
+}
+
+function startCoverArtwork() {
+  if (prefersReducedMotion || coverArtworkStarted || !coverArtwork) {
+    return;
+  }
+  const svgDocument = coverArtwork.contentDocument;
+  const svgRoot = svgDocument && svgDocument.documentElement;
+  if (!svgRoot || svgRoot.id !== "Cover") {
+    if (!coverArtworkLoadPending) {
+      coverArtworkLoadPending = true;
+      coverArtwork.addEventListener("load", () => {
+        coverArtworkLoadPending = false;
+        startCoverArtwork();
+      }, { once: true });
+    }
+    return;
+  }
+  svgRoot.classList.add("is-open");
+  coverArtworkStarted = true;
+}
+
+function getDetailsSvgRoot() {
+  const svgDocument = detailsArtwork && detailsArtwork.contentDocument;
+  const svgRoot = svgDocument && svgDocument.documentElement;
+  return svgRoot && svgRoot.id === "Details" ? svgRoot : null;
+}
+
+function waitForDetailsArtworkLoad() {
+  if (detailsArtworkLoadPending || !detailsArtwork) {
+    return;
+  }
+  detailsArtworkLoadPending = true;
+  detailsArtwork.addEventListener("load", () => {
+    detailsArtworkLoadPending = false;
+    prepareDetailsArtwork();
+    if (detailsArtworkStartPending) {
+      detailsArtworkStartPending = false;
+      startDetailsArtwork();
+    }
+  }, { once: true });
+}
+
+function prepareDetailsArtwork() {
+  if (prefersReducedMotion || !detailsArtwork) {
+    return;
+  }
+  const svgRoot = getDetailsSvgRoot();
+  if (!svgRoot) {
+    waitForDetailsArtworkLoad();
+    return;
+  }
+  svgRoot.classList.add("motion-ready");
+}
+
+function startDetailsArtwork() {
+  if (prefersReducedMotion || detailsArtworkStarted || !detailsArtwork) {
+    return;
+  }
+  const svgRoot = getDetailsSvgRoot();
+  if (!svgRoot) {
+    detailsArtworkStartPending = true;
+    waitForDetailsArtworkLoad();
+    return;
+  }
+  svgRoot.classList.add("motion-ready", "is-open");
+  detailsArtworkStarted = true;
+}
+
+function getEventSvgRoot() {
+  const svgDocument = eventArtwork && eventArtwork.contentDocument;
+  const svgRoot = svgDocument && svgDocument.documentElement;
+  return svgRoot && svgRoot.id === "Event" ? svgRoot : null;
+}
+
+function getEventFadeItems(svgRoot) {
+  return Array.from(svgRoot.children).filter((item) =>
+    !["defs", "title", "desc", "metadata"].includes(item.localName)
+  );
+}
+
+function waitForEventArtworkLoad() {
+  if (eventArtworkLoadPending || !eventArtwork) {
+    return;
+  }
+  eventArtworkLoadPending = true;
+  eventArtwork.addEventListener("load", () => {
+    eventArtworkLoadPending = false;
+    prepareEventArtwork();
+    if (eventArtworkStartPending) {
+      eventArtworkStartPending = false;
+      startEventArtwork();
+    }
+  }, { once: true });
+}
+
+function prepareEventArtwork() {
+  if (prefersReducedMotion || eventArtworkPrepared || !eventArtwork) {
+    return;
+  }
+  const svgRoot = getEventSvgRoot();
+  if (!svgRoot) {
+    waitForEventArtworkLoad();
+    return;
+  }
+  getEventFadeItems(svgRoot).forEach((item) => {
+    item.style.opacity = "0";
+  });
+  eventArtworkPrepared = true;
+}
+
+function startEventArtwork() {
+  if (prefersReducedMotion || eventArtworkStarted || !eventArtwork) {
+    return;
+  }
+  const svgRoot = getEventSvgRoot();
+  if (!svgRoot) {
+    eventArtworkStartPending = true;
+    waitForEventArtworkLoad();
+    return;
+  }
+  if (!eventArtworkPrepared) {
+    prepareEventArtwork();
+    if (!eventArtworkPrepared) {
+      eventArtworkStartPending = true;
+      return;
+    }
+  }
+  getEventFadeItems(svgRoot).forEach((item, index) => {
+    item.animate(
+      [{ opacity: 0 }, { opacity: 1 }],
+      { duration: 500, delay: index * 180, easing: "ease-out", fill: "forwards" }
+    );
+  });
+  eventArtworkStarted = true;
+}
+
+if (initiallyOpen) {
+  startPageFlagWave();
+  startCoverArtwork();
+}
+
+if (!prefersReducedMotion && "IntersectionObserver" in window) {
+  prepareEventArtwork();
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        if (entry.target.matches(".v2-event-art")) {
+          startEventArtwork();
+        }
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealSections.forEach((section) => {
+    section.classList.add("motion-ready");
+    revealObserver.observe(section);
+  });
+  if (detailsArtwork) {
+    prepareDetailsArtwork();
+    const detailsObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          startDetailsArtwork();
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.35 });
+    detailsObserver.observe(detailsArtwork);
+  }
 }
 
 if (!backgroundMusicUrl) {
@@ -49,10 +248,8 @@ if (!backgroundMusicUrl) {
 }
 
 const mapsUrl = window.RSVP_LOCATION_URL ||
-  "https://www.google.com/maps/search/?api=1&query=Perkarangan+Muzium+Negeri+Terengganu%2C+Kuala+Terengganu";
-const mapEmbedUrl = window.RSVP_MAP_EMBED_URL ||
-  venueMapFrame.dataset.src;
-venueLink.href = mapsUrl;
+  "https://www.google.com/maps/search/?api=1&query=Muzium+Negeri+Terengganu%2C+Kuala+Terengganu";
+eventMapLink.href = mapsUrl;
 
 function updateMusicToggle() {
   musicToggle.textContent = musicEnabled ? "♫ Muzik dimainkan" : "♫ Muzik ditutup";
@@ -214,18 +411,9 @@ function setupAnimatedDialog(dialog, closeButton) {
 }
 
 setupAnimatedDialog(contactDialog, contactDialogClose);
-setupAnimatedDialog(locationDialog, locationDialogClose);
 
-contactTab.addEventListener("click", () => {
+contactButton.addEventListener("click", () => {
   openDialog(contactDialog);
-});
-
-locationTab.addEventListener("click", () => {
-  if (!mapLoaded) {
-    venueMapFrame.src = mapEmbedUrl;
-    mapLoaded = true;
-  }
-  openDialog(locationDialog);
 });
 
 openInvitationButton.addEventListener("click", (event) => {
@@ -246,13 +434,12 @@ openInvitationButton.addEventListener("click", (event) => {
     invitationGate.hidden = true;
     invitationContent.hidden = false;
     invitationContent.setAttribute("aria-hidden", "false");
+    invitationContent.classList.add("is-open");
+    startPageFlagWave();
+    startCoverArtwork();
     document.body.classList.remove("gate-closed");
-    rsvpTitle.setAttribute("tabindex", "-1");
-    rsvpTitle.focus({ preventScroll: true });
-    rsvpTitle.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
-      block: "start"
-    });
+    invitationTitle.setAttribute("tabindex", "-1");
+    invitationTitle.focus({ preventScroll: true });
   }, openingDelay);
 });
 
