@@ -1571,6 +1571,10 @@ textarea:focus-visible {
     inset: 12px;
   }
 
+  .envelope-flap-art {
+    filter: none;
+  }
+
   .invitation-gate::after {
     inset: 17px;
   }
@@ -1667,6 +1671,16 @@ textarea:focus-visible {
 
   .rsvp-form {
     padding: 25px 21px;
+  }
+
+  .rsvp-form > input,
+  .rsvp-form select,
+  .rsvp-form textarea,
+  .attendance-field,
+  .choice,
+  .acceptance-followup {
+    -webkit-backdrop-filter: blur(6px) saturate(135%);
+    backdrop-filter: blur(6px) saturate(135%);
   }
 
   .site-footer {

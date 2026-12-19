@@ -49,7 +49,8 @@ if (!invitationGate.hidden) {
 
 const revealSections = document.querySelectorAll(".v2-details:not(.v2-details-art), .v2-event, .rsvp-section");
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const pageFlagWaveEnabled = !prefersReducedMotion &&
+const mobileArtworkMotionEnabled = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+const desktopArtworkAnimationsEnabled = !prefersReducedMotion &&
   window.matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)").matches;
 const pageFlagWaveAnimation = document.querySelector("#page-flag-wave-motion");
 const coverArtwork = document.querySelector(".cover-artwork");
@@ -66,7 +67,7 @@ let eventArtworkLoadPending = false;
 let eventArtworkStartPending = false;
 
 function startPageFlagWave() {
-  if (!pageFlagWaveEnabled || pageFlagWaveStarted || !pageFlagWaveAnimation) {
+  if (!desktopArtworkAnimationsEnabled || pageFlagWaveStarted || !pageFlagWaveAnimation) {
     return;
   }
   pageFlagWaveAnimation.beginElement();
@@ -88,6 +89,9 @@ function startCoverArtwork() {
       }, { once: true });
     }
     return;
+  }
+  if (mobileArtworkMotionEnabled) {
+    svgRoot.classList.add("mobile-motion");
   }
   svgRoot.classList.add("is-open");
   coverArtworkStarted = true;
@@ -123,6 +127,9 @@ function prepareDetailsArtwork() {
     waitForDetailsArtworkLoad();
     return;
   }
+  if (mobileArtworkMotionEnabled) {
+    svgRoot.classList.add("mobile-motion");
+  }
   svgRoot.classList.add("motion-ready");
 }
 
@@ -135,6 +142,9 @@ function startDetailsArtwork() {
     detailsArtworkStartPending = true;
     waitForDetailsArtworkLoad();
     return;
+  }
+  if (mobileArtworkMotionEnabled) {
+    svgRoot.classList.add("mobile-motion");
   }
   svgRoot.classList.add("motion-ready", "is-open");
   detailsArtworkStarted = true;
@@ -168,7 +178,7 @@ function waitForEventArtworkLoad() {
 }
 
 function prepareEventArtwork() {
-  if (prefersReducedMotion || eventArtworkPrepared || !eventArtwork) {
+  if (!desktopArtworkAnimationsEnabled || eventArtworkPrepared || !eventArtwork) {
     return;
   }
   const svgRoot = getEventSvgRoot();
@@ -183,7 +193,11 @@ function prepareEventArtwork() {
 }
 
 function startEventArtwork() {
-  if (prefersReducedMotion || eventArtworkStarted || !eventArtwork) {
+  if (!desktopArtworkAnimationsEnabled) {
+    eventArtworkStarted = true;
+    return;
+  }
+  if (eventArtworkStarted || !eventArtwork) {
     return;
   }
   const svgRoot = getEventSvgRoot();
