@@ -1,22 +1,25 @@
-# GitHub Pages invitation
+# Wedding RSVP
 
-This folder contains the static wedding invitation front end and its audio assets. Google Apps Script remains the RSVP backend and writes submissions to the configured Google Sheet.
+The charcoal-and-gold Version 2 in [`github-pages-site-v2/`](github-pages-site-v2/) is the primary invitation. Version 1 in [`github-pages-site/`](github-pages-site/) is preserved as a backup. The existing guest-facing URL remains <https://jemahgitgud.github.io/muiz-alia-rsvp/>. Google Apps Script remains the backend: it validates RSVP submissions and appends them to the `RSVP MAT` spreadsheet.
 
-## Configure the Apps Script endpoint
+Version 2 contains the 13 March 2027 event details, Alia and Mu'iz's names, the parents' names, venue information, and the existing RSVP backend.
 
-1. In Apps Script, open **Deploy → Manage deployments** and copy the web app URL ending in `/exec`.
-2. Set `window.RSVP_WEB_APP_URL` in `config.js` to that full URL. The deployment must execute as you and allow access to anyone.
-3. Keep the Apps Script `doPost` function deployed. The page submits the RSVP form to it through a hidden iframe.
-4. Fill in the two `phone` values in `window.RSVP_CONTACTS` in `config.js` when the contact numbers are ready. The Hubungi tab opens an animated dialog with two phone placeholders until then. `window.RSVP_LOCATION_URL` and `window.RSVP_MAP_EMBED_URL` are preconfigured for Perkarangan Muzium Negeri Terengganu.
+## Set up the Apps Script backend
 
-## Publish with GitHub Pages
+1. Open the `RSVP MAT` spreadsheet and choose **Extensions → Apps Script**.
+2. Copy the files from [`google-apps-script/`](google-apps-script/) into the Apps Script project. The existing HTML files can remain there; the GitHub Pages site uses its own static HTML, CSS, JavaScript, and audio asset.
+3. Run `setupSheet` once and approve spreadsheet access.
+4. Deploy as a web app with **Execute as: Me** and **Who has access: Anyone**. Copy the deployed URL ending in `/exec`.
+5. Paste that URL into `window.RSVP_WEB_APP_URL` in `github-pages-site-v2/config.js`.
 
-1. Create a GitHub repository for the invitation. Anyone who can access the public invitation can also download the MP3 included in the repository.
-2. Upload the **contents** of this folder to the repository root: `index.html`, `styles.css`, `client.js`, `config.js`, and `assets/`.
-3. In the repository, open **Settings → Pages**. Select **Deploy from a branch**, choose the `main` branch and `/ (root)`, then save.
-4. Replace the placeholder `og:url` in `index.html` with the GitHub Pages URL, commit the change, and wait for Pages to publish it.
-5. Test the GitHub Pages URL on a phone: tap the wax seal, confirm the music starts, then submit a test RSVP and verify it appears in the sheet.
+## Publish the invitation
 
-The bottom navigation contains Hubungi, Lokasi, and RSVP. Lokasi opens an animated dialog with an interactive OpenStreetMap preview and a separate link to the full Google Maps location. The map is kept off the RSVP form. The background track is served from `assets/background-music.mp3`; guests can control it using the music button at the top of the invitation.
+Follow [`github-pages-site-v2/README.md`](github-pages-site-v2/README.md) to publish the primary site. The existing guest-facing URL remains `https://jemahgitgud.github.io/muiz-alia-rsvp/`; publish the Version 2 changes to that GitHub Pages repository for the live page to reflect them. Use that invitation URL for guest sharing; the Apps Script URL is the backend endpoint, not the invitation link.
 
-Use the GitHub Pages URL for TinyURL and sharing. Keep using the Apps Script `/exec` URL only as the backend configured in `config.js`.
+## RSVP troubleshooting
+
+If a test RSVP does not appear in the sheet, check the Apps Script **Executions** page for the failed `doPost` run. Confirm the deployment is current, executes as you, and is accessible to anyone.
+
+## Publish backend updates
+
+After editing Apps Script code, open **Deploy → Manage deployments**, edit the web app deployment, choose **New version**, and deploy. Static front-end updates are published by committing changes to the GitHub Pages repository.
