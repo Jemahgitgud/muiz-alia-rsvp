@@ -49,6 +49,13 @@ if (!invitationGate.hidden) {
 
 const revealSections = document.querySelectorAll(".v2-details:not(.v2-details-art), .v2-event, .rsvp-section");
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mobileArtworkMotionEnabled = !prefersReducedMotion &&
+  window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+const desktopArtworkAnimationsEnabled = !prefersReducedMotion &&
+  window.matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)").matches;
+if (mobileArtworkMotionEnabled) {
+  invitationContent.classList.add("mobile-motion");
+}
 const pageFlagWaveAnimation = document.querySelector("#page-flag-wave-motion");
 const coverArtwork = document.querySelector(".cover-artwork");
 const detailsArtwork = document.querySelector(".details-artwork");
@@ -63,8 +70,21 @@ let eventArtworkPrepared = false;
 let eventArtworkLoadPending = false;
 let eventArtworkStartPending = false;
 
+function revealMobileArtwork(artwork) {
+  if (!mobileArtworkMotionEnabled) {
+    return;
+  }
+  artwork.animate(
+    [
+      { opacity: 0, transform: "translateY(10px) scale(0.99)" },
+      { opacity: 1, transform: "translateY(0) scale(1)" }
+    ],
+    { duration: 650, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "forwards" }
+  );
+}
+
 function startPageFlagWave() {
-  if (prefersReducedMotion || pageFlagWaveStarted || !pageFlagWaveAnimation) {
+  if (!desktopArtworkAnimationsEnabled || pageFlagWaveStarted || !pageFlagWaveAnimation) {
     return;
   }
   pageFlagWaveAnimation.beginElement();
@@ -86,6 +106,10 @@ function startCoverArtwork() {
       }, { once: true });
     }
     return;
+  }
+  if (mobileArtworkMotionEnabled) {
+    svgRoot.classList.add("mobile-motion");
+    revealMobileArtwork(coverArtwork);
   }
   svgRoot.classList.add("is-open");
   coverArtworkStarted = true;
@@ -121,6 +145,9 @@ function prepareDetailsArtwork() {
     waitForDetailsArtworkLoad();
     return;
   }
+  if (mobileArtworkMotionEnabled) {
+    svgRoot.classList.add("mobile-motion");
+  }
   svgRoot.classList.add("motion-ready");
 }
 
@@ -133,6 +160,10 @@ function startDetailsArtwork() {
     detailsArtworkStartPending = true;
     waitForDetailsArtworkLoad();
     return;
+  }
+  if (mobileArtworkMotionEnabled) {
+    svgRoot.classList.add("mobile-motion");
+    revealMobileArtwork(detailsArtwork);
   }
   svgRoot.classList.add("motion-ready", "is-open");
   detailsArtworkStarted = true;
@@ -166,7 +197,7 @@ function waitForEventArtworkLoad() {
 }
 
 function prepareEventArtwork() {
-  if (prefersReducedMotion || eventArtworkPrepared || !eventArtwork) {
+  if (!desktopArtworkAnimationsEnabled || eventArtworkPrepared || !eventArtwork) {
     return;
   }
   const svgRoot = getEventSvgRoot();
@@ -181,7 +212,11 @@ function prepareEventArtwork() {
 }
 
 function startEventArtwork() {
-  if (prefersReducedMotion || eventArtworkStarted || !eventArtwork) {
+  if (!desktopArtworkAnimationsEnabled) {
+    eventArtworkStarted = true;
+    return;
+  }
+  if (eventArtworkStarted || !eventArtwork) {
     return;
   }
   const svgRoot = getEventSvgRoot();

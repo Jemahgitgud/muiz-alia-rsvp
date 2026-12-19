@@ -208,7 +208,12 @@ body {
   background-position: center top;
   background-repeat: no-repeat;
   background-size: 100% 100%;
-  filter: url("#page-flag-wave");
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .page-flag-pattern {
+    filter: url("#page-flag-wave");
+  }
 }
 
 .page-flag-filters {
@@ -1562,8 +1567,49 @@ textarea:focus-visible {
 }
 
 @media (max-width: 760px) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .motion-ready {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  #invitation-content.mobile-motion .cover-artwork,
+  #invitation-content.mobile-motion .details-artwork {
+    opacity: 0;
+  }
+
   .invitation-gate::before {
     inset: 12px;
+  }
+
+  .envelope-flap-art {
+    filter: none;
+  }
+
+  .envelope-flap {
+    transform-style: flat;
+    transition: opacity 200ms ease-out;
+  }
+
+  .invitation-gate.is-opening .envelope-flap {
+    transform: none;
+    opacity: 0;
+  }
+
+  .envelope-letter {
+    transition: transform 450ms cubic-bezier(.2, .75, .25, 1);
+  }
+
+  .wax-seal {
+    filter: none;
+  }
+
+  .invitation-gate.is-opening .wax-seal {
+    transition: opacity 180ms ease-out;
   }
 
   .invitation-gate::after {
@@ -1662,6 +1708,16 @@ textarea:focus-visible {
 
   .rsvp-form {
     padding: 25px 21px;
+  }
+
+  .rsvp-form > input,
+  .rsvp-form select,
+  .rsvp-form textarea,
+  .attendance-field,
+  .choice,
+  .acceptance-followup {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .site-footer {

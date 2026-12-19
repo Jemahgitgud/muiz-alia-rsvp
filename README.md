@@ -1,26 +1,25 @@
-# Primary GitHub Pages invitation
+# Wedding RSVP
 
-## Version 2 (primary)
+The charcoal-and-gold Version 2 in [`github-pages-site-v2/`](github-pages-site-v2/) is the primary invitation. Version 1 in [`github-pages-site/`](github-pages-site/) is preserved as a backup. The existing guest-facing URL remains <https://jemahgitgud.github.io/muiz-alia-rsvp/>. Google Apps Script remains the backend: it validates RSVP submissions and appends them to the `RSVP MAT` spreadsheet.
 
-The version 2 folder uses a charcoal-and-gold visual theme inspired by the supplied video. It includes the main couple and parent names, the 13 March 2027 event date, the 11:30 AM–4:00 PM time, and the Muzium Negeri Terengganu venue. The supplied `assets/cover-pattern/BG.svg` provides a non-repeating full-page ornament layer over a solid charcoal base, with a continuous one-way SVG-filter wave distortion; the cover, details, and RSVP panels are transparent with gold outlines. The supplied `assets/cover-pattern/Event.svg` provides the full event-section artwork. The full supplied `assets/cover-pattern/Cover.svg` is used for the cover design; its ornament paths draw outward in staggered branches while its text fades in. The supplied `assets/cover-pattern/Details.svg` provides the formal family details panel, with its ornaments and frame drawing in before the text fades in and equivalent semantic text retained for assistive technology. Cormorant Garamond supplies the elegant event and couple-name serif; Playlist Script remains the cover script, with a bundled Dancing Script fallback for devices without it. After opening, guests start at the invitation cover and scroll down to the RSVP form. Invitation sections animate into view as guests scroll.
+Version 2 contains the 13 March 2027 event details, Alia and Mu'iz's names, the parents' names, venue information, and the existing RSVP backend.
 
-This folder is the primary static wedding invitation front end and contains its audio assets. Version 1 remains as a backup in `../github-pages-site/`. Google Apps Script remains the RSVP backend and writes submissions to the configured Google Sheet.
+## Set up the Apps Script backend
 
-## Configure the Apps Script endpoint
+1. Open the `RSVP MAT` spreadsheet and choose **Extensions → Apps Script**.
+2. Copy the files from [`google-apps-script/`](google-apps-script/) into the Apps Script project. The existing HTML files can remain there; the GitHub Pages site uses its own static HTML, CSS, JavaScript, and audio asset.
+3. Run `setupSheet` once and approve spreadsheet access.
+4. Deploy as a web app with **Execute as: Me** and **Who has access: Anyone**. Copy the deployed URL ending in `/exec`.
+5. Paste that URL into `window.RSVP_WEB_APP_URL` in `github-pages-site-v2/config.js`.
 
-1. In Apps Script, open **Deploy → Manage deployments** and copy the web app URL ending in `/exec`.
-2. Set `window.RSVP_WEB_APP_URL` in `config.js` to that full URL. The deployment must execute as you and allow access to anyone.
-3. Keep the Apps Script `doPost` function deployed. The page submits the RSVP form to it through a hidden iframe.
-4. Fill in the two `phone` values in `window.RSVP_CONTACTS` in `config.js` when the contact numbers are ready. The Hubungi kami button in the RSVP section opens an animated dialog with two phone placeholders until then. `window.RSVP_LOCATION_URL` is preconfigured for Muzium Negeri Terengganu in Kuala Terengganu.
+## Publish the invitation
 
-## Publish with GitHub Pages
+Follow [`github-pages-site-v2/README.md`](github-pages-site-v2/README.md) to publish the primary site. The existing guest-facing URL remains `https://jemahgitgud.github.io/muiz-alia-rsvp/`; publish the Version 2 changes to that GitHub Pages repository for the live page to reflect them. Use that invitation URL for guest sharing; the Apps Script URL is the backend endpoint, not the invitation link.
 
-1. Keep using the existing GitHub Pages repository and its current public URL: <https://jemahgitgud.github.io/muiz-alia-rsvp/>. Anyone who can access the public invitation can also download the MP3 included in the repository.
-2. In the repository, open **Settings → Pages**. Select **Deploy from a branch**, choose the `main` branch and `/ (root)`, then save.
-3. The existing URL is already set in `index.html` as `og:url`. Leave it unchanged when publishing to this site; update it only if the site moves to a different URL.
-4. Commit and push the Version 2 changes to the existing repository, then wait for Pages to publish them.
-5. Test the public URL on a phone: tap the wax seal, confirm the music starts, then submit a test RSVP and verify it appears in the sheet.
+## RSVP troubleshooting
 
-The Event artwork's location button opens Google Maps directly, using `window.RSVP_LOCATION_URL`; equivalent event details remain available to assistive technology. The contact action in the RSVP introduction opens an animated dialog with the configured phone numbers. The background track is served from `assets/background-music.mp3`; guests can control it using the music button at the top of the invitation.
+If a test RSVP does not appear in the sheet, check the Apps Script **Executions** page for the failed `doPost` run. Confirm the deployment is current, executes as you, and is accessible to anyone.
 
-Use the GitHub Pages URL for TinyURL and sharing. Keep using the Apps Script `/exec` URL only as the backend configured in `config.js`.
+## Publish backend updates
+
+After editing Apps Script code, open **Deploy → Manage deployments**, edit the web app deployment, choose **New version**, and deploy. Static front-end updates are published by committing changes to the GitHub Pages repository.
