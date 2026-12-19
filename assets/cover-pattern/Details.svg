@@ -163,6 +163,10 @@
         from { opacity: 0; }
         to { opacity: 1; }
       }
+      @keyframes details-mobile-fade {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
       #Details.mobile-motion.motion-ready .details-ornament,
       #Details.mobile-motion.motion-ready .details-calligraphy,
       #Details.mobile-motion.motion-ready .details-frame {
@@ -180,11 +184,16 @@
       #Details.mobile-motion.is-open .details-ornament,
       #Details.mobile-motion.is-open .details-calligraphy,
       #Details.mobile-motion.is-open .details-frame {
-        animation: none;
+        animation: details-mobile-fade 650ms ease-out both;
+      }
+      #Details.mobile-motion.is-open #details-ornament-bottom {
+        animation-delay: .2s;
+      }
+      #Details.mobile-motion.is-open .details-calligraphy {
+        animation-delay: .3s;
       }
       #Details.mobile-motion.is-open .details-text {
-        animation: none;
-        opacity: 1;
+        animation: details-mobile-fade 650ms ease-out .45s both;
       }
     </style></defs>
   <g id="details-ornament-top" class="details-ornament">
