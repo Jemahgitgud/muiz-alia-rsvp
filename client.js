@@ -49,9 +49,13 @@ if (!invitationGate.hidden) {
 
 const revealSections = document.querySelectorAll(".v2-details:not(.v2-details-art), .v2-event, .rsvp-section");
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const mobileArtworkMotionEnabled = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+const mobileArtworkMotionEnabled = !prefersReducedMotion &&
+  window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
 const desktopArtworkAnimationsEnabled = !prefersReducedMotion &&
   window.matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)").matches;
+if (mobileArtworkMotionEnabled) {
+  invitationContent.classList.add("mobile-motion");
+}
 const pageFlagWaveAnimation = document.querySelector("#page-flag-wave-motion");
 const coverArtwork = document.querySelector(".cover-artwork");
 const detailsArtwork = document.querySelector(".details-artwork");
@@ -65,6 +69,19 @@ let eventArtworkStarted = false;
 let eventArtworkPrepared = false;
 let eventArtworkLoadPending = false;
 let eventArtworkStartPending = false;
+
+function revealMobileArtwork(artwork) {
+  if (!mobileArtworkMotionEnabled) {
+    return;
+  }
+  artwork.animate(
+    [
+      { opacity: 0, transform: "translateY(10px) scale(0.99)" },
+      { opacity: 1, transform: "translateY(0) scale(1)" }
+    ],
+    { duration: 650, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "forwards" }
+  );
+}
 
 function startPageFlagWave() {
   if (!desktopArtworkAnimationsEnabled || pageFlagWaveStarted || !pageFlagWaveAnimation) {
@@ -92,6 +109,7 @@ function startCoverArtwork() {
   }
   if (mobileArtworkMotionEnabled) {
     svgRoot.classList.add("mobile-motion");
+    revealMobileArtwork(coverArtwork);
   }
   svgRoot.classList.add("is-open");
   coverArtworkStarted = true;
@@ -145,6 +163,7 @@ function startDetailsArtwork() {
   }
   if (mobileArtworkMotionEnabled) {
     svgRoot.classList.add("mobile-motion");
+    revealMobileArtwork(detailsArtwork);
   }
   svgRoot.classList.add("motion-ready", "is-open");
   detailsArtworkStarted = true;

@@ -1567,12 +1567,49 @@ textarea:focus-visible {
 }
 
 @media (max-width: 760px) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .motion-ready {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  #invitation-content.mobile-motion .cover-artwork,
+  #invitation-content.mobile-motion .details-artwork {
+    opacity: 0;
+  }
+
   .invitation-gate::before {
     inset: 12px;
   }
 
   .envelope-flap-art {
     filter: none;
+  }
+
+  .envelope-flap {
+    transform-style: flat;
+    transition: opacity 200ms ease-out;
+  }
+
+  .invitation-gate.is-opening .envelope-flap {
+    transform: none;
+    opacity: 0;
+  }
+
+  .envelope-letter {
+    transition: transform 450ms cubic-bezier(.2, .75, .25, 1);
+  }
+
+  .wax-seal {
+    filter: none;
+  }
+
+  .invitation-gate.is-opening .wax-seal {
+    transition: opacity 180ms ease-out;
   }
 
   .invitation-gate::after {
@@ -1679,8 +1716,8 @@ textarea:focus-visible {
   .attendance-field,
   .choice,
   .acceptance-followup {
-    -webkit-backdrop-filter: blur(6px) saturate(135%);
-    backdrop-filter: blur(6px) saturate(135%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .site-footer {
