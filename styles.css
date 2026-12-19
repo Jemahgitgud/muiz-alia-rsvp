@@ -1535,68 +1535,30 @@ textarea:focus-visible {
 }
 
 .wishes-carousel {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 40px;
-  align-items: center;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .wishes-carousel[hidden] {
   display: none;
 }
 
-.wishes-carousel.is-single {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.wishes-carousel.is-single .wishes-nav {
-  display: none;
-}
-
-.wishes-nav {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border: 1px solid rgba(227, 165, 60, 0.55);
-  border-radius: 50%;
-  background: rgba(207, 158, 63, 0.1);
-  color: #ead99d;
-  cursor: pointer;
-  font: inherit;
-}
-
-.wishes-nav:focus-visible,
 .wishes-track:focus-visible {
   outline: 2px solid #ead99d;
   outline-offset: 3px;
 }
 
-.wishes-nav:disabled {
-  cursor: default;
-  opacity: 0.38;
-}
-
 .wishes-track {
-  display: flex;
+  display: block;
   min-width: 0;
-  gap: 14px;
-  overflow-x: auto;
-  padding: 2px 2px 12px;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-color: rgba(227, 165, 60, 0.55) rgba(234, 217, 157, 0.1);
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.wishes-track::-webkit-scrollbar {
-  display: none;
+  width: 100%;
+  padding: 2px;
+  touch-action: pan-y;
 }
 
 .wishes-dots {
   display: flex;
-  grid-column: 1 / -1;
   flex-wrap: wrap;
   justify-content: center;
   gap: 3px;
@@ -1638,18 +1600,13 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  width: 100%;
   min-height: 160px;
-  flex: 0 0 100%;
   align-items: center;
   justify-content: center;
   border: 1px solid rgba(227, 165, 60, 0.4);
   padding: 22px;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(227, 165, 60, 0.045));
-  scroll-snap-align: center;
-}
-
-.wishes-carousel.is-single .wish-card {
-  flex-basis: 100%;
 }
 
 .wish-card p {
@@ -1931,13 +1888,7 @@ textarea:focus-visible {
   }
 
   .wishes-carousel {
-    grid-template-columns: 32px minmax(0, 1fr) 32px;
-    gap: 6px;
-  }
-
-  .wishes-nav {
-    width: 32px;
-    height: 32px;
+    gap: 8px;
   }
 
   .wish-card {

@@ -29,14 +29,17 @@ const followupFields = acceptanceFollowup.querySelectorAll("select, textarea, in
 const wishesCarousel = document.querySelector("#wishes-carousel");
 const wishesTrack = document.querySelector("#wishes-track");
 const wishesDots = document.querySelector("#wishes-dots");
+const wishMessage = document.querySelector("#wish-message");
+const wishAuthor = document.querySelector("#wish-author");
 const wishesStatus = document.querySelector("#wishes-status");
 const wishesHint = document.querySelector("#wishes-hint");
-const previousWishButton = document.querySelector("#wish-previous");
-const nextWishButton = document.querySelector("#wish-next");
 const FOLLOWUP_TRANSITION_MS = 600;
 let responseTimeout;
 let followupHideTimeout;
 let wishesRequestSequence = 0;
+let publicWishes = [];
+let activeWishIndex = 0;
+let wishTouchStart = null;
 let invitationOpening = false;
 let audioContext;
 let masterGain;
@@ -679,52 +682,47 @@ function setContactNumber(index, contact) {
   setContactNumber(index + 1, contact);
 });
 
-function createWishCard(wish) {
-  const card = document.createElement("article");
-  card.className = "wish-card";
-  card.setAttribute("role", "listitem");
-  const text = document.createElement("p");
-  text.textContent = wish.message;
-  card.append(text);
-  if (typeof wish.name === "string" && wish.name.trim()) {
-    const name = document.createElement("p");
-    name.className = "wish-author";
-    name.textContent = wish.name.trim().slice(0, 120);
-    card.append(name);
+function renderPublicWishes(wishes) {
+  publicWishes = wishes
+    .filter((wish) => wish && typeof wish.message === "string" && wish.message.trim())
+    .slice(0, 50)
+    .map((wish) => ({
+      message: wish.message.trim().slice(0, 500),
+      name: typeof wish.name === "string" ? wish.name : ""
+    }));
+  wishesDots.replaceChildren(...publicWishes.map((_, index) => {
+    const dot = document.createElement("button");
+    dot.className = "wishes-dot";
+    dot.type = "button";
+    dot.setAttribute("aria-label", "Papar ucapan " + (index + 1));
+    dot.addEventListener("click", () => showWish(index));
+    return dot;
+  }));
+  wishesCarousel.hidden = publicWishes.length === 0;
+  wishesHint.hidden = publicWishes.length < 2;
+  if (!publicWishes.length) {
+    wishMessage.textContent = "";
+    wishAuthor.textContent = "";
+    wishAuthor.hidden = true;
+    wishesStatus.textContent = "Ucapan yang dikongsi dengan izin akan dipaparkan di sini.";
+    return;
   }
-  return card;
+  wishesStatus.textContent = "";
+  showWish(0);
 }
 
-function updateWishNavigation() {
-  const cards = Array.from(wishesTrack.children);
-  const hasMultipleWishes = cards.length > 1;
-  const maxScroll = wishesTrack.scrollWidth - wishesTrack.clientWidth;
-  wishesCarousel.classList.toggle("is-single", !hasMultipleWishes);
-  previousWishButton.hidden = !hasMultipleWishes;
-  nextWishButton.hidden = !hasMultipleWishes;
-  previousWishButton.disabled = !hasMultipleWishes || wishesTrack.scrollLeft <= 1;
-  nextWishButton.disabled =
-    !hasMultipleWishes || maxScroll <= 1 || wishesTrack.scrollLeft >= maxScroll - 1;
-  wishesHint.hidden = !hasMultipleWishes;
-
-  if (!cards.length) {
+function showWish(index) {
+  if (index < 0 || index >= publicWishes.length) {
     return;
   }
 
-  const trackRect = wishesTrack.getBoundingClientRect();
-  const trackCenter = trackRect.left + wishesTrack.clientLeft + wishesTrack.clientWidth / 2;
-  let activeIndex = 0;
-  let activeDistance = Infinity;
-  cards.forEach((card, index) => {
-    const cardRect = card.getBoundingClientRect();
-    const distance = Math.abs(cardRect.left + cardRect.width / 2 - trackCenter);
-    if (distance < activeDistance) {
-      activeIndex = index;
-      activeDistance = distance;
-    }
-  });
-  Array.from(wishesDots.children).forEach((dot, index) => {
-    if (index === activeIndex) {
+  activeWishIndex = index;
+  const wish = publicWishes[index];
+  wishMessage.textContent = wish.message;
+  wishAuthor.textContent = wish.name.trim().slice(0, 120);
+  wishAuthor.hidden = !wish.name.trim();
+  Array.from(wishesDots.children).forEach((dot, dotIndex) => {
+    if (dotIndex === activeWishIndex) {
       dot.setAttribute("aria-current", "true");
     } else {
       dot.removeAttribute("aria-current");
@@ -732,48 +730,39 @@ function updateWishNavigation() {
   });
 }
 
-function renderPublicWishes(wishes) {
-  const cards = wishes
-    .filter((wish) => wish && typeof wish.message === "string" && wish.message.trim())
-    .slice(0, 50)
-    .map((wish) => createWishCard({
-      message: wish.message.trim().slice(0, 500),
-      name: typeof wish.name === "string" ? wish.name : ""
-    }));
-  wishesTrack.replaceChildren(...cards);
-  wishesDots.replaceChildren(...cards.map((_, index) => {
-    const dot = document.createElement("button");
-    dot.className = "wishes-dot";
-    dot.type = "button";
-    dot.setAttribute("aria-label", "Papar ucapan " + (index + 1));
-    dot.addEventListener("click", () => scrollToWish(index));
-    return dot;
-  }));
-  wishesCarousel.hidden = cards.length === 0;
-  if (cards.length) {
-    wishesStatus.textContent = "";
+wishesTrack.addEventListener("touchstart", (event) => {
+  if (event.touches.length === 1) {
+    const touch = event.touches[0];
+    wishTouchStart = { x: touch.clientX, y: touch.clientY };
   } else {
-    wishesStatus.textContent = "Ucapan yang dikongsi dengan izin akan dipaparkan di sini.";
+    wishTouchStart = null;
   }
-  window.requestAnimationFrame(updateWishNavigation);
-}
-
-function scrollToWish(index) {
-  const card = wishesTrack.children[index];
-  if (!card) {
+}, { passive: true });
+wishesTrack.addEventListener("touchend", (event) => {
+  if (!wishTouchStart) {
     return;
   }
-
-  const cardRect = card.getBoundingClientRect();
-  const trackRect = wishesTrack.getBoundingClientRect();
-  const trackCenter = trackRect.left + wishesTrack.clientLeft + wishesTrack.clientWidth / 2;
-  const cardCenter = cardRect.left + cardRect.width / 2;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  wishesTrack.scrollBy({
-    left: cardCenter - trackCenter,
-    behavior: reducedMotion ? "auto" : "smooth"
-  });
-}
+  const start = wishTouchStart;
+  wishTouchStart = null;
+  if (!event.changedTouches.length) {
+    return;
+  }
+  const touch = event.changedTouches[0];
+  const deltaX = touch.clientX - start.x;
+  const deltaY = touch.clientY - start.y;
+  if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+    showWish(activeWishIndex + (deltaX < 0 ? 1 : -1));
+  }
+}, { passive: true });
+wishesTrack.addEventListener("touchcancel", () => {
+  wishTouchStart = null;
+}, { passive: true });
+wishesTrack.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+    event.preventDefault();
+    showWish(activeWishIndex + (event.key === "ArrowRight" ? 1 : -1));
+  }
+});
 
 function loadPublicWishes() {
   if (!rsvpWebAppUrl) {
@@ -829,24 +818,6 @@ function loadPublicWishes() {
   timeoutId = window.setTimeout(showLoadError, 15000);
   document.head.append(script);
 }
-
-function scrollWishes(direction) {
-  const firstCard = wishesTrack.querySelector(".wish-card");
-  if (!firstCard) {
-    return;
-  }
-  const gap = Number.parseFloat(window.getComputedStyle(wishesTrack).columnGap) || 14;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  wishesTrack.scrollBy({
-    left: direction * (firstCard.getBoundingClientRect().width + gap),
-    behavior: reducedMotion ? "auto" : "smooth"
-  });
-}
-
-previousWishButton.addEventListener("click", () => scrollWishes(-1));
-nextWishButton.addEventListener("click", () => scrollWishes(1));
-wishesTrack.addEventListener("scroll", updateWishNavigation, { passive: true });
-window.addEventListener("resize", updateWishNavigation);
 
 function openDialog(dialog) {
   dialog.classList.remove("is-closing");
