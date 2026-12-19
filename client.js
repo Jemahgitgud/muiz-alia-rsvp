@@ -49,6 +49,8 @@ if (!invitationGate.hidden) {
 
 const revealSections = document.querySelectorAll(".v2-details:not(.v2-details-art), .v2-event, .rsvp-section");
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pageFlagWaveEnabled = !prefersReducedMotion &&
+  window.matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)").matches;
 const pageFlagWaveAnimation = document.querySelector("#page-flag-wave-motion");
 const coverArtwork = document.querySelector(".cover-artwork");
 const detailsArtwork = document.querySelector(".details-artwork");
@@ -64,7 +66,7 @@ let eventArtworkLoadPending = false;
 let eventArtworkStartPending = false;
 
 function startPageFlagWave() {
-  if (prefersReducedMotion || pageFlagWaveStarted || !pageFlagWaveAnimation) {
+  if (!pageFlagWaveEnabled || pageFlagWaveStarted || !pageFlagWaveAnimation) {
     return;
   }
   pageFlagWaveAnimation.beginElement();
