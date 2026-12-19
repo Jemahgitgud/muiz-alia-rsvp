@@ -133,24 +133,47 @@ function ensureSheetHeaders_(sheet) {
 
   const dietaryNeedsHeader = String(currentHeaders[5] || "").trim();
   const messageHeader = String(currentHeaders[6] || "").trim();
-  if (dietaryNeedsHeader === "Message" && !messageHeader) {
+  if (dietaryNeedsHeader === "Message" &&
+      (!messageHeader || messageHeader === "Message")) {
     const dataRowCount = sheet.getLastRow() - 1;
+    let conflictingRows = [];
     if (dataRowCount > 0) {
       const oldMessageColumns = sheet.getRange(2, 6, dataRowCount, 2).getValues();
-      const migratedMessages = oldMessageColumns.map((row) => {
-        if (row[0] && row[1] && String(row[0]) !== String(row[1])) {
-          throw new Error("Columns F and G contain conflicting messages; no message data was moved.");
+      const conflictingIndexes = new Set();
+      const migratedMessages = oldMessageColumns.map((row, index) => {
+        const oldMessage = row[0];
+        const currentMessage = row[1];
+        if (oldMessage && currentMessage && String(oldMessage) !== String(currentMessage)) {
+          conflictingRows.push(index + 2);
+          conflictingIndexes.add(index);
+          return [currentMessage];
         }
-        return [row[1] || row[0] || ""];
+        return [currentMessage || oldMessage || ""];
       });
+      const retainedLegacyMessages = oldMessageColumns.map((row, index) => [
+        conflictingIndexes.has(index) ? row[0] : ""
+      ]);
       sheet.getRange(2, 7, dataRowCount, 1).setValues(migratedMessages);
-      sheet.getRange(2, 6, dataRowCount, 1).clearContent();
+      sheet.getRange(2, 6, dataRowCount, 1).setValues(retainedLegacyMessages);
+      if (conflictingRows.length) {
+        const publicWishValues = sheet.getRange(2, 9, dataRowCount, 1).getValues();
+        conflictingRows.forEach((rowNumber) => {
+          publicWishValues[rowNumber - 2][0] = "";
+        });
+        sheet.getRange(2, 9, dataRowCount, 1).setValues(publicWishValues);
+        console.warn(JSON.stringify({
+          event: "rsvp_message_migration_conflict",
+          rows: conflictingRows
+        }));
+      }
     }
-    sheet.getRange(1, 6).setValue("Dietary needs");
+    sheet.getRange(1, 6).setValue(conflictingRows.length ? "Legacy Message" : "Dietary needs");
     sheet.getRange(1, 7).setValue("Message");
   } else {
-    if (dietaryNeedsHeader && dietaryNeedsHeader !== "Dietary needs") {
-      throw new Error("Column F must be labeled Dietary needs or Message before RSVP updates can be saved.");
+    if (dietaryNeedsHeader &&
+        dietaryNeedsHeader !== "Dietary needs" &&
+        dietaryNeedsHeader !== "Legacy Message") {
+      throw new Error("Column F must be labeled Dietary needs, Legacy Message, or Message before RSVP updates can be saved.");
     }
     if (messageHeader && messageHeader !== "Message") {
       throw new Error("Column G must be labeled Message before RSVP updates can be saved.");
