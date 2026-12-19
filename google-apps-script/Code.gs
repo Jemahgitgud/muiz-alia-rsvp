@@ -86,7 +86,11 @@ function doPost(event) {
     return resultPage_(true, "", submissionId);
   } catch (error) {
     const errorReference = Utilities.getUuid().slice(0, 8);
-    console.error("RSVP submission failed (" + errorReference + "):", error);
+    console.error(JSON.stringify({
+      event: "rsvp_submission_failed",
+      reference: errorReference,
+      message: error instanceof Error ? error.message : String(error)
+    }));
     return resultPage_(
       false,
       "Maaf, jawapan anda tidak dapat disimpan buat masa ini. Sila cuba lagi atau maklumkan kepada pasangan dengan kod rujukan " + errorReference + ".",
