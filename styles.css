@@ -289,15 +289,6 @@ body {
   transition: none;
 }
 
-.v2-event-art.motion-ready .event-art-wrap {
-  opacity: 0;
-  transition: opacity 750ms ease-out;
-}
-
-.v2-event-art.motion-ready.is-visible .event-art-wrap {
-  opacity: 1;
-}
-
 .event-art-wrap {
   position: relative;
   width: 100%;
@@ -1595,11 +1586,6 @@ textarea:focus-visible {
   #invitation-content.mobile-motion .v2-details-art.motion-ready.is-visible,
   #invitation-content.mobile-motion .v2-event-art.motion-ready.is-visible {
     opacity: 1;
-  }
-
-  #invitation-content.mobile-motion .v2-event-art.motion-ready .event-art-wrap {
-    opacity: 1;
-    transition: none;
   }
 
   .invitation-gate::before {
