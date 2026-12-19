@@ -133,7 +133,31 @@ function ensureSheetHeaders_(sheet) {
 
   const dietaryNeedsHeader = String(currentHeaders[5] || "").trim();
   const messageHeader = String(currentHeaders[6] || "").trim();
+  const phoneHeader = String(currentHeaders[7] || "").trim();
+  const publicWishHeader = String(currentHeaders[8] || "").trim();
   if (dietaryNeedsHeader === "Message" &&
+      messageHeader === "Phone" &&
+      phoneHeader === "Public wish" &&
+      !publicWishHeader) {
+    const dataRowCount = sheet.getLastRow() - 1;
+    if (dataRowCount > 0) {
+      const oldColumns = sheet.getRange(2, 6, dataRowCount, 4).getValues();
+      if (oldColumns.some((row) => row[3])) {
+        throw new Error("Column I contains data; no legacy RSVP columns were moved.");
+      }
+      const migratedColumns = oldColumns.map((row) => [
+        row[0] || "",
+        row[1] || "",
+        row[2] || ""
+      ]);
+      sheet.getRange(2, 7, dataRowCount, 3).setValues(migratedColumns);
+      sheet.getRange(2, 6, dataRowCount, 1).clearContent();
+    }
+    sheet.getRange(1, 6).setValue("Dietary needs");
+    sheet.getRange(1, 7).setValue("Message");
+    sheet.getRange(1, 8).setValue("Phone");
+    sheet.getRange(1, 9).setValue("Public wish");
+  } else if (dietaryNeedsHeader === "Message" &&
       (!messageHeader || messageHeader === "Message")) {
     const dataRowCount = sheet.getLastRow() - 1;
     let conflictingRows = [];
@@ -186,16 +210,17 @@ function ensureSheetHeaders_(sheet) {
     }
   }
 
-  if (currentHeaders[7] && currentHeaders[7] !== "Phone") {
+  const updatedHeaders = sheet.getRange(1, 1, 1, columnCount).getValues()[0];
+  if (updatedHeaders[7] && updatedHeaders[7] !== "Phone") {
     throw new Error("Column H must be empty or labeled Phone before RSVP updates can be saved.");
   }
-  if (!currentHeaders[7]) {
+  if (!updatedHeaders[7]) {
     sheet.getRange(1, 8).setValue("Phone");
   }
-  if (currentHeaders[8] && currentHeaders[8] !== "Public wish") {
+  if (updatedHeaders[8] && updatedHeaders[8] !== "Public wish") {
     throw new Error("Column I must be empty or labeled Public wish before RSVP updates can be saved.");
   }
-  if (!currentHeaders[8]) {
+  if (!updatedHeaders[8]) {
     sheet.getRange(1, 9).setValue("Public wish");
   }
 }
