@@ -294,7 +294,7 @@ function startDetailsArtwork() {
     const randomIndex = Math.floor(Math.random() * (index + 1));
     [textUnits[index], textUnits[randomIndex]] = [textUnits[randomIndex], textUnits[index]];
   }
-  const textFadeDuration = mobileArtworkMotionEnabled ? 550 : 950;
+  const textFadeDuration = mobileArtworkMotionEnabled ? 450 : 850;
   const finalOrnamentDelay = Math.max(...topDelays, ...bottomDelays) * 1000 + ornamentDuration;
   textUnits.forEach((line, index) => {
     line.forEach((element) => {
@@ -302,7 +302,7 @@ function startDetailsArtwork() {
         [{ opacity: 0 }, { opacity: 1 }],
         {
           duration: textFadeDuration,
-          delay: finalOrnamentDelay + index * 200,
+          delay: finalOrnamentDelay + index * 160,
           easing: "ease-out",
           fill: "forwards"
         }
@@ -449,8 +449,8 @@ function startEventArtwork() {
     frameDuration,
     ...lineDelays.map((delay) => delay + lineDuration)
   );
-  const textFadeDuration = mobileArtworkMotionEnabled ? 450 : 800;
-  const textStagger = mobileArtworkMotionEnabled ? 120 : 160;
+  const textFadeDuration = mobileArtworkMotionEnabled ? 375 : 700;
+  const textStagger = mobileArtworkMotionEnabled ? 100 : 140;
   textUnits.forEach((item, index) => {
     item.animate(
       [{ opacity: 0 }, { opacity: 1 }],
