@@ -107,6 +107,11 @@
         from { opacity: 0; }
         to { opacity: 1; }
       }
+      @keyframes cover-ornament-grow {
+        from { opacity: 0; transform: scale(.72); }
+        75% { opacity: 1; transform: scale(1.02); }
+        to { opacity: 1; transform: scale(1); }
+      }
       #Cover.mobile-motion.is-open .cover-ornament path {
         animation: none;
         fill-opacity: 1;
@@ -115,8 +120,12 @@
         stroke-dashoffset: 0;
       }
       #Cover.mobile-motion.is-open .cover-ornament {
-        animation: none;
-        opacity: 1;
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: cover-ornament-grow .95s cubic-bezier(.2, .7, .25, 1) both;
+      }
+      #Cover.mobile-motion.is-open #cover-ornament-bottom {
+        animation-delay: .18s;
       }
       #Cover.mobile-motion.is-open .cover-text {
         animation: none;
