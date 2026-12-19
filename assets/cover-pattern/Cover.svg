@@ -107,26 +107,17 @@
         from { opacity: 0; }
         to { opacity: 1; }
       }
-      @keyframes cover-ornament-grow {
-        from { opacity: 0; transform: scale(.2); }
-        75% { opacity: 1; transform: scale(1.02); }
-        to { opacity: 1; transform: scale(1); }
-      }
       #Cover.mobile-motion.is-open .cover-ornament path {
-        animation: none;
-        fill-opacity: 1;
-        stroke: none;
-        stroke-dasharray: none;
-        stroke-dashoffset: 0;
+        animation: cover-branch-out 1.45s cubic-bezier(.2, .7, .25, 1) both;
       }
-      #Cover.mobile-motion.is-open .cover-ornament {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: cover-ornament-grow 1.4s cubic-bezier(.42, 0, .58, 1) both;
-      }
-      #Cover.mobile-motion.is-open #cover-ornament-bottom {
-        animation-delay: .28s;
-      }
+      #Cover.mobile-motion.is-open #cover-ornament-top path:nth-of-type(1) { animation-delay: 0s; }
+      #Cover.mobile-motion.is-open #cover-ornament-top path:nth-of-type(2) { animation-delay: .4s; }
+      #Cover.mobile-motion.is-open #cover-ornament-top path:nth-of-type(3) { animation-delay: .8s; }
+      #Cover.mobile-motion.is-open #cover-ornament-top path:nth-of-type(4) { animation-delay: 1.2s; }
+      #Cover.mobile-motion.is-open #cover-ornament-bottom path:nth-of-type(1) { animation-delay: .2s; }
+      #Cover.mobile-motion.is-open #cover-ornament-bottom path:nth-of-type(2) { animation-delay: .6s; }
+      #Cover.mobile-motion.is-open #cover-ornament-bottom path:nth-of-type(3) { animation-delay: 1s; }
+      #Cover.mobile-motion.is-open #cover-ornament-bottom path:nth-of-type(4) { animation-delay: 1.4s; }
       #Cover.mobile-motion.is-open .cover-text {
         animation: cover-text-fade 650ms ease-out both;
       }
