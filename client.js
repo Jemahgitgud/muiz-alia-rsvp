@@ -20,10 +20,19 @@ const submitButton = document.querySelector("#submit-button");
 const responseFrame = document.querySelector('iframe[name="rsvp-response"]');
 const acceptanceFollowup = document.querySelector("#acceptance-followup");
 const guestCount = document.querySelector("#guest-count");
-const followupFields = acceptanceFollowup.querySelectorAll("select, textarea");
+const messageField = document.querySelector("#message");
+const publishWishCheckbox = document.querySelector("#publish-wish");
+const followupFields = acceptanceFollowup.querySelectorAll("select, textarea, input[type='checkbox']");
+const wishesCarousel = document.querySelector("#wishes-carousel");
+const wishesTrack = document.querySelector("#wishes-track");
+const wishesStatus = document.querySelector("#wishes-status");
+const wishesHint = document.querySelector("#wishes-hint");
+const previousWishButton = document.querySelector("#wish-previous");
+const nextWishButton = document.querySelector("#wish-next");
 const FOLLOWUP_TRANSITION_MS = 600;
 let responseTimeout;
 let followupHideTimeout;
+let wishesRequestSequence = 0;
 let invitationOpening = false;
 let audioContext;
 let masterGain;
@@ -619,6 +628,7 @@ function setContactNumber(index, contact) {
   const label = document.querySelector("#contact-label-" + index);
   const placeholder = document.querySelector("#contact-placeholder-" + index);
   const link = document.querySelector("#contact-number-" + index);
+  const whatsappLink = document.querySelector("#contact-whatsapp-" + index);
   const phone = contact && String(contact.phone || "").trim();
 
   if (contact && contact.label) {
@@ -629,15 +639,136 @@ function setContactNumber(index, contact) {
   }
 
   const tel = phone.replace(/[^\d+]/g, "");
+  const digits = phone.replace(/\D/g, "");
   link.href = "tel:" + tel;
   link.textContent = phone;
   link.hidden = false;
   placeholder.hidden = true;
+  if (digits.length >= 8 && digits.length <= 15) {
+    whatsappLink.href = "https://wa.me/" + digits;
+    whatsappLink.setAttribute(
+      "aria-label",
+      "Chat di WhatsApp dengan " + (contact.label || "pasangan")
+    );
+    whatsappLink.hidden = false;
+  } else {
+    console.warn("A contact number could not be used to create a WhatsApp link.");
+  }
 }
 
 (window.RSVP_CONTACTS || []).slice(0, 2).forEach((contact, index) => {
   setContactNumber(index + 1, contact);
 });
+
+function createWishCard(message) {
+  const card = document.createElement("article");
+  card.className = "wish-card";
+  card.setAttribute("role", "listitem");
+  const text = document.createElement("p");
+  text.textContent = message;
+  card.append(text);
+  return card;
+}
+
+function updateWishNavigation() {
+  const hasMultipleWishes = wishesTrack.children.length > 1;
+  const maxScroll = wishesTrack.scrollWidth - wishesTrack.clientWidth;
+  wishesCarousel.classList.toggle("is-single", !hasMultipleWishes);
+  previousWishButton.hidden = !hasMultipleWishes;
+  nextWishButton.hidden = !hasMultipleWishes;
+  previousWishButton.disabled = !hasMultipleWishes || wishesTrack.scrollLeft <= 1;
+  nextWishButton.disabled =
+    !hasMultipleWishes || maxScroll <= 1 || wishesTrack.scrollLeft >= maxScroll - 1;
+  wishesHint.hidden = !hasMultipleWishes;
+}
+
+function renderPublicWishes(wishes) {
+  const cards = wishes
+    .filter((wish) => wish && typeof wish.message === "string" && wish.message.trim())
+    .slice(0, 50)
+    .map((wish) => createWishCard(wish.message.trim().slice(0, 500)));
+  wishesTrack.replaceChildren(...cards);
+  wishesCarousel.hidden = cards.length === 0;
+  if (cards.length) {
+    wishesStatus.textContent = "";
+  } else {
+    wishesStatus.textContent = "Ucapan yang dikongsi dengan izin akan dipaparkan di sini.";
+  }
+  window.requestAnimationFrame(updateWishNavigation);
+}
+
+function loadPublicWishes() {
+  if (!rsvpWebAppUrl) {
+    wishesStatus.textContent = "Ucapan belum dapat dimuatkan buat masa ini.";
+    return;
+  }
+
+  const requestId = ++wishesRequestSequence;
+  const callbackName = "rsvpWishesCallback" + requestId;
+  const script = document.createElement("script");
+  let completed = false;
+  let timeoutId;
+  const separator = rsvpWebAppUrl.includes("?") ? "&" : "?";
+  script.src = rsvpWebAppUrl + separator +
+    "action=wishes&callback=" + encodeURIComponent(callbackName) +
+    "&_=" + Date.now();
+
+  function finishRequest() {
+    if (completed) {
+      return;
+    }
+    completed = true;
+    clearTimeout(timeoutId);
+    script.remove();
+    delete window[callbackName];
+  }
+
+  function showLoadError() {
+    if (completed) {
+      return;
+    }
+    finishRequest();
+    if (requestId === wishesRequestSequence) {
+      wishesStatus.textContent = "Ucapan belum dapat dimuatkan buat masa ini.";
+      console.error("The public wishes could not be loaded.");
+    }
+  }
+
+  window[callbackName] = (result) => {
+    finishRequest();
+    if (requestId !== wishesRequestSequence) {
+      return;
+    }
+    if (!result || result.error || !Array.isArray(result.wishes)) {
+      wishesStatus.textContent = "Ucapan belum dapat dimuatkan buat masa ini.";
+      console.error("The public wishes response was invalid.", result && result.error);
+      return;
+    }
+    renderPublicWishes(result.wishes);
+  };
+  script.onerror = showLoadError;
+  script.onload = () => window.setTimeout(showLoadError, 0);
+  timeoutId = window.setTimeout(showLoadError, 15000);
+  document.head.append(script);
+}
+
+function scrollWishes(direction) {
+  const firstCard = wishesTrack.querySelector(".wish-card");
+  if (!firstCard) {
+    return;
+  }
+  const gap = Number.parseFloat(window.getComputedStyle(wishesTrack).columnGap) || 14;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  wishesTrack.scrollBy({
+    left: direction * (firstCard.getBoundingClientRect().width + gap),
+    behavior: reducedMotion ? "auto" : "smooth"
+  });
+}
+
+previousWishButton.addEventListener("click", () => scrollWishes(-1));
+nextWishButton.addEventListener("click", () => scrollWishes(1));
+wishesTrack.addEventListener("scroll", updateWishNavigation, { passive: true });
+window.addEventListener("resize", updateWishNavigation);
 
 function openDialog(dialog) {
   dialog.classList.remove("is-closing");
@@ -716,7 +847,7 @@ function setFormStatus(message, state) {
 
 function localizeSubmissionMessage(message) {
   const translations = {
-    "Please enter your name and a valid email address.": "Sila masukkan nama dan alamat e-mel yang sah.",
+    "Please enter your name and a valid phone number.": "Sila masukkan nama dan nombor telefon yang sah.",
     "Please choose whether you can attend.": "Sila pilih sama ada anda akan hadir.",
     "Please choose a guest count between 1 and 8.": "Bilangan tetamu mestilah antara 1 hingga 8 orang."
   };
@@ -796,8 +927,13 @@ window.addEventListener("message", (event) => {
   submitButton.disabled = false;
 
   if (event.data.ok) {
+    const submittedWish = messageField.value.trim();
+    const wishIsPublic = publishWishCheckbox.checked;
     form.reset();
     updateAttendanceFields();
+    if (wishIsPublic && submittedWish) {
+      loadPublicWishes();
+    }
     setFormStatus("Jawapan anda telah diterima. Terima kasih! Kami tidak sabar untuk meraikannya bersama anda.", "success");
     return;
   }
@@ -809,3 +945,4 @@ window.addEventListener("message", (event) => {
 });
 
 updateAttendanceFields();
+loadPublicWishes();

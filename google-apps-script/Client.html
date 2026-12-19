@@ -12,7 +12,7 @@ const submitButton = document.querySelector("#submit-button");
 const responseFrame = document.querySelector('iframe[name="rsvp-response"]');
 const acceptanceFollowup = document.querySelector("#acceptance-followup");
 const guestCount = document.querySelector("#guest-count");
-const followupFields = acceptanceFollowup.querySelectorAll("select, textarea");
+const followupFields = acceptanceFollowup.querySelectorAll("select, textarea, input[type='checkbox']");
 const FOLLOWUP_TRANSITION_MS = 800;
 let responseTimeout;
 let followupHideTimeout;

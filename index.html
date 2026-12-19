@@ -12,7 +12,7 @@
     <meta property="og:locale" content="ms_MY">
     <title>The Nikkah of Alia &amp; Mu'iz</title>
     <link rel="preload" href="assets/fonts/cormorant-garamond-variable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=61">
+    <link rel="stylesheet" href="styles.css?v=62">
   </head>
   <body>
     <section class="invitation-gate" id="invitation-gate" aria-labelledby="gate-title">
@@ -128,14 +128,13 @@
 
         <form class="rsvp-form" id="rsvp-form" action="" method="post" target="rsvp-response">
           <div class="form-heading">
-            <span class="form-number">01 — 04</span>
             <span>JAWAPAN ANDA</span>
           </div>
           <label class="field-label" for="guest-name">Nama penuh <span aria-hidden="true">*</span></label>
-          <input id="guest-name" name="name" type="text" autocomplete="name" maxlength="120" placeholder="Nama seperti di kad jemputan" required>
+          <input id="guest-name" name="name" type="text" autocomplete="name" maxlength="120" placeholder="cth : Ahmad Musaiyar" required>
 
-          <label class="field-label" for="guest-email">Alamat e-mel <span aria-hidden="true">*</span></label>
-          <input id="guest-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+          <label class="field-label" for="guest-phone">Nombor telefon <span aria-hidden="true">*</span></label>
+          <input id="guest-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" minlength="8" maxlength="20" placeholder="cth : +60 12-345 6789" required>
 
           <fieldset class="attendance-field">
             <legend class="field-label">Adakah anda akan hadir? <span aria-hidden="true">*</span></legend>
@@ -148,7 +147,7 @@
           <div class="acceptance-followup" id="acceptance-followup" aria-hidden="true" hidden>
             <p class="followup-heading">SEDIKIT LAGI</p>
             <div class="guest-count-field">
-              <label class="field-label" for="guest-count">Berapa orang dalam rombongan anda?</label>
+              <label class="field-label" for="guest-count">Bilangan tetamu (termasuk anda)</label>
               <select id="guest-count" name="guestCount" disabled>
                 <option value="1">Saya seorang</option>
                 <option value="2">2 orang</option>
@@ -160,17 +159,35 @@
                 <option value="8">8 orang</option>
               </select>
             </div>
-            <label class="field-label" for="message">Catatan untuk pasangan <span class="optional-label">PILIHAN</span></label>
-            <textarea id="message" name="message" rows="3" maxlength="500" placeholder="Titipkan ucapan buat pasangan..." disabled></textarea>
+            <label class="field-label" for="message">Ucapan atau doa <span class="optional-label">PILIHAN</span></label>
+            <textarea id="message" name="message" rows="3" maxlength="500" placeholder="Tuliskan ucapan atau doa untuk pasangan..." disabled></textarea>
+            <label class="wish-publish-choice" for="publish-wish">
+              <input id="publish-wish" name="publishWish" type="checkbox" value="yes" disabled>
+              <span>Saya benarkan ucapan ini dipaparkan di laman ini tanpa nama.</span>
+            </label>
           </div>
 
           <button class="button button-dark submit-button" id="submit-button" type="submit">
             <span>Hantar jawapan</span><span aria-hidden="true">↗</span>
           </button>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-          <p class="form-footnote">Maklumat anda hanya akan digunakan untuk urusan majlis.</p>
+          <p class="form-footnote">Maklumat anda digunakan untuk urusan majlis. Ucapan hanya dipaparkan dengan izin anda.</p>
         </form>
         <iframe class="response-frame" name="rsvp-response" title="Pengesahan jawapan RSVP" tabindex="-1"></iframe>
+      </section>
+      <section class="wishes-section" id="wishes-section" aria-labelledby="wishes-title">
+        <div class="wishes-heading">
+          <p class="eyebrow"><span class="eyebrow-line"></span> HIMPUNAN DOA</p>
+          <h2 id="wishes-title">Ucapan dan doa</h2>
+          <p>Kiriman yang dikongsi dengan izin akan dipaparkan di sini.</p>
+        </div>
+        <div class="wishes-carousel is-single" id="wishes-carousel" hidden>
+          <button class="wishes-nav" id="wish-previous" type="button" aria-label="Ucapan sebelumnya" disabled hidden>←</button>
+          <div class="wishes-track" id="wishes-track" role="list" aria-label="Ucapan dan doa yang dikongsi" tabindex="0"></div>
+          <button class="wishes-nav" id="wish-next" type="button" aria-label="Ucapan seterusnya" disabled hidden>→</button>
+        </div>
+        <p class="wishes-status" id="wishes-status" role="status" aria-live="polite">Memuat ucapan dan doa...</p>
+        <p class="wishes-hint" id="wishes-hint" hidden>Leret atau gunakan anak panah untuk melihat ucapan lain.</p>
       </section>
     </main>
     <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title">
@@ -181,20 +198,26 @@
         <p class="contact-dialog-intro">Hubungi kami melalui salah satu nombor berikut.</p>
         <div class="contact-number-list">
           <div class="contact-number">
-            <span id="contact-label-1">Nombor telefon 1</span>
-            <span class="contact-number-placeholder" id="contact-placeholder-1">+60 1X-XXX XXXX</span>
-            <a id="contact-number-1" href="#" hidden></a>
+            <div class="contact-number-info">
+              <span id="contact-label-1">Nombor telefon 1</span>
+              <span class="contact-number-placeholder" id="contact-placeholder-1">+60 1X-XXX XXXX</span>
+              <a class="contact-phone" id="contact-number-1" href="#" hidden></a>
+            </div>
+            <a class="contact-whatsapp" id="contact-whatsapp-1" href="#" target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
           </div>
           <div class="contact-number">
-            <span id="contact-label-2">Nombor telefon 2</span>
-            <span class="contact-number-placeholder" id="contact-placeholder-2">+60 1X-XXX XXXX</span>
-            <a id="contact-number-2" href="#" hidden></a>
+            <div class="contact-number-info">
+              <span id="contact-label-2">Nombor telefon 2</span>
+              <span class="contact-number-placeholder" id="contact-placeholder-2">+60 1X-XXX XXXX</span>
+              <a class="contact-phone" id="contact-number-2" href="#" hidden></a>
+            </div>
+            <a class="contact-whatsapp" id="contact-whatsapp-2" href="#" target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
           </div>
         </div>
       </div>
     </dialog>
     </div>
-    <script src="config.js?v=3"></script>
-    <script src="client.js?v=35"></script>
+    <script src="config.js?v=4"></script>
+    <script src="client.js?v=36"></script>
   </body>
 </html>

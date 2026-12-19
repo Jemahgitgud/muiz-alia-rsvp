@@ -22,4 +22,4 @@ If a test RSVP does not appear in the sheet, check the Apps Script **Executions*
 
 ## Publish backend updates
 
-After editing Apps Script code, open **Deploy → Manage deployments**, edit the web app deployment, choose **New version**, and deploy. Static front-end updates are published by committing changes to the GitHub Pages repository.
+After editing Apps Script code, open **Deploy → Manage deployments**, edit the web app deployment, choose **New version**, and deploy it before publishing the matching front end. The updated RSVP backend stores phone numbers, migrates the old Email header to Email (legacy), and serves only wishes guests explicitly allow to be shown without their name. Static front-end updates are published by committing changes to the GitHub Pages repository.

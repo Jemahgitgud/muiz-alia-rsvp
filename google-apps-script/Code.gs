@@ -4,18 +4,25 @@ const BACKGROUND_MUSIC_URL = "https://drive.usercontent.google.com/download?id=1
 const HEADERS = [
   "Submitted at",
   "Name",
-  "Email",
+  "Email (legacy)",
   "Attending",
   "Guest count",
   "Dietary needs",
-  "Message"
+  "Message",
+  "Phone",
+  "Public wish"
 ];
 
 function doGet(event) {
+  const parameters = (event && event.parameter) || {};
+  if (parameters.action === "wishes") {
+    return publicWishesResponse_(parameters.callback);
+  }
+
   const template = HtmlService.createTemplateFromFile("Index");
   template.webAppUrl = ScriptApp.getService().getUrl() || "";
   template.backgroundMusicUrl = BACKGROUND_MUSIC_URL;
-  template.isOpen = Boolean(event && event.parameter && event.parameter.open === "1");
+  template.isOpen = parameters.open === "1";
   return template.evaluate()
     .setTitle("Undangan Perkahwinan Muiz & Alia")
     .addMetaTag("viewport", "width=device-width, initial-scale=1, viewport-fit=cover")
@@ -27,11 +34,7 @@ function include(filename) {
 }
 
 function setupSheet() {
-  const sheet = getSheet_();
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(HEADERS);
-    sheet.setFrozenRows(1);
-  }
+  ensureSheetHeaders_(getSheet_());
 }
 
 function doPost(event) {
@@ -40,12 +43,16 @@ function doPost(event) {
   try {
     const data = (event && event.parameter) || {};
     const name = cleanText_(data.name, 120);
-    const email = cleanText_(data.email, 254);
+    const phone = cleanText_(data.phone, 32);
+    const phoneDigits = phone.replace(/\D/g, "");
     const attending = data.attending;
     const message = cleanText_(data.message, 500);
+    const phoneIsValid = /^[+]?[0-9 ()-]+$/.test(phone) &&
+      phoneDigits.length >= 8 &&
+      phoneDigits.length <= 15;
 
-    if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return resultPage_(false, "Sila masukkan nama dan alamat e-mel yang sah.");
+    if (!name || !phoneIsValid) {
+      return resultPage_(false, "Sila masukkan nama dan nombor telefon yang sah.");
     }
     if (attending !== "yes" && attending !== "no") {
       return resultPage_(false, "Sila pilih sama ada anda akan hadir.");
@@ -55,23 +62,23 @@ function doPost(event) {
     if (attending === "yes" && (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 8)) {
       return resultPage_(false, "Bilangan tetamu mestilah antara 1 hingga 8 orang.");
     }
+    const publicWish = attending === "yes" && message && data.publishWish === "yes" ? "yes" : "";
 
     lock = LockService.getScriptLock();
     lock.waitLock(10000);
     lockAcquired = true;
     const sheet = getSheet_();
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow(HEADERS);
-      sheet.setFrozenRows(1);
-    }
+    ensureSheetHeaders_(sheet);
     sheet.appendRow([
       new Date(),
       safeCellText_(name),
-      safeCellText_(email),
+      "",
       attending === "yes" ? "Joyfully accepts" : "Regretfully declines",
       guestCount,
       "",
-      safeCellText_(message)
+      safeCellText_(message),
+      safeCellText_(phone),
+      publicWish
     ]);
 
     return resultPage_(true, "");
@@ -87,6 +94,90 @@ function doPost(event) {
       lock.releaseLock();
     }
   }
+}
+
+function ensureSheetHeaders_(sheet) {
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+    sheet.setFrozenRows(1);
+    return;
+  }
+
+  const columnCount = Math.max(sheet.getLastColumn(), HEADERS.length);
+  const currentHeaders = sheet.getRange(1, 1, 1, columnCount).getValues()[0];
+  if (currentHeaders[2] === "Email") {
+    sheet.getRange(1, 3).setValue("Email (legacy)");
+  }
+  if (currentHeaders[7] && currentHeaders[7] !== "Phone") {
+    throw new Error("Column H must be empty or labeled Phone before RSVP updates can be saved.");
+  }
+  if (!currentHeaders[7]) {
+    sheet.getRange(1, 8).setValue("Phone");
+  }
+  if (currentHeaders[8] && currentHeaders[8] !== "Public wish") {
+    throw new Error("Column I must be empty or labeled Public wish before RSVP updates can be saved.");
+  }
+  if (!currentHeaders[8]) {
+    sheet.getRange(1, 9).setValue("Public wish");
+  }
+}
+
+function publicWishesResponse_(callback) {
+  const safeCallback = String(callback || "");
+  if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(safeCallback)) {
+    return ContentService.createTextOutput("Invalid callback.")
+      .setMimeType(ContentService.MimeType.TEXT);
+  }
+
+  let payload;
+  try {
+    payload = { wishes: getPublicWishes_() };
+  } catch (error) {
+    const errorReference = Utilities.getUuid().slice(0, 8);
+    console.error("Could not load public wishes (" + errorReference + "):", error);
+    payload = {
+      error: "Ucapan belum dapat dimuatkan. Rujukan " + errorReference + ".",
+      wishes: []
+    };
+  }
+
+  const response = safeCallback + "(" +
+    JSON.stringify(payload).replace(/</g, "\\u003c") +
+    ");";
+  return ContentService.createTextOutput(response)
+    .setMimeType(ContentService.MimeType.JAVASCRIPT);
+}
+
+function getPublicWishes_() {
+  const sheet = getSheet_();
+  ensureSheetHeaders_(sheet);
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    return [];
+  }
+
+  const columnCount = Math.max(sheet.getLastColumn(), HEADERS.length);
+  const headers = sheet.getRange(1, 1, 1, columnCount).getDisplayValues()[0];
+  const messageIndex = headers.indexOf("Message");
+  const publicWishIndex = headers.indexOf("Public wish");
+  if (messageIndex < 0 || publicWishIndex < 0) {
+    throw new Error("The RSVP sheet is missing the Message or Public wish column.");
+  }
+
+  const firstDataRow = Math.max(2, lastRow - 499);
+  const rows = sheet.getRange(
+    firstDataRow,
+    1,
+    lastRow - firstDataRow + 1,
+    columnCount
+  ).getDisplayValues();
+  return rows
+    .filter((row) => String(row[publicWishIndex] || "").toLowerCase() === "yes")
+    .map((row) => String(row[messageIndex] || "").trim())
+    .filter(Boolean)
+    .slice(-50)
+    .reverse()
+    .map((message) => ({ message: message.slice(0, 500) }));
 }
 
 function getSheet_() {
