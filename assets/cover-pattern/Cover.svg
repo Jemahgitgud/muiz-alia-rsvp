@@ -107,6 +107,23 @@
         from { opacity: 0; }
         to { opacity: 1; }
       }
+      #Cover.mobile-motion.is-open .cover-ornament path {
+        animation: none;
+        fill-opacity: 1;
+        stroke: none;
+        stroke-dasharray: none;
+        stroke-dashoffset: 0;
+      }
+      #Cover.mobile-motion.is-open .cover-ornament {
+        animation: cover-ornament-fade 800ms ease-out both;
+      }
+      #Cover.mobile-motion.is-open #cover-ornament-bottom {
+        animation-delay: 180ms;
+      }
+      @keyframes cover-ornament-fade {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
     </style>
   <path class="cls-4" d="M730,1640h-380c-82.8,0-160.65-32.25-219.2-90.8s-90.8-136.4-90.8-219.2V40h1000v1290c0,82.8-32.25,160.65-90.8,219.2s-136.4,90.8-219.2,90.8ZM60,60v1270c0,159.91,130.09,290,290,290h380c159.91,0,290-130.09,290-290V60H60Z" />
   <path class="cls-9" d="M704.71,1594.23h-329.43c-81.47,0-158.06-31.73-215.67-89.33-57.61-57.61-89.33-134.2-89.33-215.67V85.77h939.43v1203.47c0,81.47-31.73,158.06-89.33,215.67-57.61,57.61-134.2,89.33-215.67,89.33ZM80.29,95.77v1193.47c0,162.66,132.34,295,295,295h329.43c162.66,0,295-132.34,295-295V95.77H80.29Z" />
