@@ -12,7 +12,7 @@
     <meta property="og:locale" content="ms_MY">
     <title>The Nikkah of Alia &amp; Mu'iz</title>
     <link rel="preload" href="assets/fonts/cormorant-garamond-variable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=65">
+    <link rel="stylesheet" href="styles.css?v=66">
   </head>
   <body>
     <section class="invitation-gate" id="invitation-gate" aria-labelledby="gate-title">
@@ -182,13 +182,15 @@
           <p>Kiriman yang dikongsi dengan izin akan dipaparkan di sini.</p>
         </div>
         <div class="wishes-carousel" id="wishes-carousel" hidden>
-          <div class="wishes-track" id="wishes-track" role="group" aria-label="Ucapan yang dipilih" aria-live="polite" aria-atomic="true" aria-keyshortcuts="ArrowLeft ArrowRight" tabindex="0">
+          <div class="wishes-track" id="wishes-track" role="group" aria-label="Ucapan yang dipilih" aria-keyshortcuts="ArrowLeft ArrowRight" tabindex="0">
             <article class="wish-card">
-              <p id="wish-message"></p>
-              <p class="wish-author" id="wish-author" hidden></p>
+              <div class="wish-copy" id="wish-copy" aria-live="polite" aria-atomic="true">
+                <p id="wish-message"></p>
+                <p class="wish-author" id="wish-author" hidden></p>
+              </div>
+              <div class="wishes-dots" id="wishes-dots" role="group" aria-label="Pilih ucapan"></div>
             </article>
           </div>
-          <div class="wishes-dots" id="wishes-dots" role="group" aria-label="Pilih ucapan"></div>
         </div>
         <p class="wishes-status" id="wishes-status" role="status" aria-live="polite">Memuat ucapan dan doa...</p>
         <p class="wishes-hint" id="wishes-hint" hidden>Pilih titik atau leret untuk melihat ucapan lain.</p>
@@ -222,6 +224,6 @@
     </dialog>
     </div>
     <script src="config.js?v=4"></script>
-    <script src="client.js?v=40"></script>
+    <script src="client.js?v=41"></script>
   </body>
 </html>

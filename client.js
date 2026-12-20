@@ -29,6 +29,7 @@ const followupFields = acceptanceFollowup.querySelectorAll("select, textarea, in
 const wishesCarousel = document.querySelector("#wishes-carousel");
 const wishesTrack = document.querySelector("#wishes-track");
 const wishesDots = document.querySelector("#wishes-dots");
+const wishCopy = document.querySelector("#wish-copy");
 const wishMessage = document.querySelector("#wish-message");
 const wishAuthor = document.querySelector("#wish-author");
 const wishesStatus = document.querySelector("#wishes-status");
@@ -708,6 +709,7 @@ function renderPublicWishes(wishes) {
     return;
   }
   wishesStatus.textContent = "";
+  activeWishIndex = 0;
   showWish(0);
 }
 
@@ -721,6 +723,15 @@ function showWish(index) {
   wishMessage.textContent = wish.message;
   wishAuthor.textContent = wish.name.trim().slice(0, 120);
   wishAuthor.hidden = !wish.name.trim();
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    wishCopy.animate(
+      [
+        { opacity: 0.35, transform: "translateY(4px)" },
+        { opacity: 1, transform: "translateY(0)" }
+      ],
+      { duration: 240, easing: "ease-out" }
+    );
+  }
   Array.from(wishesDots.children).forEach((dot, dotIndex) => {
     if (dotIndex === activeWishIndex) {
       dot.setAttribute("aria-current", "true");

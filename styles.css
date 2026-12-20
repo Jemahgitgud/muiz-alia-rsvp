@@ -1557,18 +1557,40 @@ textarea:focus-visible {
   touch-action: pan-y;
 }
 
+.wish-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-height: 180px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(227, 165, 60, 0.4);
+  border-radius: 14px;
+  padding: 22px 18px 12px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(227, 165, 60, 0.045));
+}
+
+.wish-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
 .wishes-dots {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 3px;
-  margin-top: 2px;
+  gap: 2px;
+  margin-top: auto;
 }
 
 .wishes-dot {
   display: grid;
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   place-items: center;
   padding: 0;
   border: 0;
@@ -1578,8 +1600,8 @@ textarea:focus-visible {
 }
 
 .wishes-dot::before {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border: 1px solid rgba(234, 217, 157, 0.72);
   border-radius: 50%;
   content: "";
@@ -1594,19 +1616,6 @@ textarea:focus-visible {
 .wishes-dot:focus-visible {
   outline: 2px solid #ead99d;
   outline-offset: 1px;
-}
-
-.wish-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  min-height: 160px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(227, 165, 60, 0.4);
-  padding: 22px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(227, 165, 60, 0.045));
 }
 
 .wish-card p {
@@ -1892,8 +1901,8 @@ textarea:focus-visible {
   }
 
   .wish-card {
-    min-height: 140px;
-    padding: 18px 14px;
+    min-height: 160px;
+    padding: 18px 14px 10px;
   }
 
   .rsvp-intro {
