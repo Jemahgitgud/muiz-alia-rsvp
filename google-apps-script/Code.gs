@@ -61,8 +61,8 @@ function doPost(event) {
     }
 
     const guestCount = attending === "yes" ? Number(data.guestCount) : 0;
-    if (attending === "yes" && (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 8)) {
-      return resultPage_(false, "Bilangan tetamu mestilah antara 1 hingga 8 orang.", submissionId);
+    if (attending === "yes" && (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 4)) {
+      return resultPage_(false, "Bilangan tetamu mestilah antara 1 hingga 4 orang.", submissionId);
     }
     const publicWish = attending === "yes" && message
       ? normalizePublicWish_(data.publishWish)

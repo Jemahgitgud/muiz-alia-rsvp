@@ -345,7 +345,6 @@ function getEventArtworkMotionLayers(svgRoot) {
   if (
     !frame ||
     dividerLines.length !== 4 ||
-    !textUnits.some((item) => item.localName === "text") ||
     !textUnits.some((item) => item.localName === "g")
   ) {
     return null;
@@ -909,7 +908,7 @@ function localizeSubmissionMessage(message) {
   const translations = {
     "Please enter your name and a valid phone number.": "Sila masukkan nama dan nombor telefon yang sah.",
     "Please choose whether you can attend.": "Sila pilih sama ada anda akan hadir.",
-    "Please choose a guest count between 1 and 8.": "Bilangan tetamu mestilah antara 1 hingga 8 orang."
+    "Please choose a guest count between 1 and 4.": "Bilangan tetamu mestilah antara 1 hingga 4 orang."
   };
   const saveError = message.match(/^We couldn’t save your reply just now\. Please try again or contact the couple with reference (.+)\.$/);
   if (saveError) {
