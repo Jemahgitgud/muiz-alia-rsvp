@@ -142,28 +142,50 @@ function startCoverArtwork() {
   const textLayers = visualLayers
     .filter((element) => !frameLayers.includes(element) && !ornamentLayers.includes(element))
     .sort((left, right) => left.getBBox().y - right.getBBox().y);
+  const frameDuration = mobileArtworkMotionEnabled ? 1250 : 1850;
+  const ornamentDuration = mobileArtworkMotionEnabled ? 1600 : 2100;
+
+  function drawLayer(layer, duration, delay) {
+    layer.setAttribute("pathLength", "1");
+    layer.style.stroke = "#d1a342";
+    layer.style.strokeWidth = "2";
+    layer.style.strokeLinecap = "round";
+    layer.style.strokeDasharray = "1";
+    layer.style.strokeDashoffset = "1";
+    layer.style.fillOpacity = "0";
+    layer.animate(
+      [
+        { strokeDashoffset: "1", strokeOpacity: 0.9, fillOpacity: 0 },
+        { strokeDashoffset: "0", strokeOpacity: 0.9, fillOpacity: 0.18, offset: 0.78 },
+        { strokeDashoffset: "0", strokeOpacity: 0, fillOpacity: 1 }
+      ],
+      { duration, delay, easing: "ease-in-out", fill: "forwards" }
+    );
+  }
 
   frameLayers.forEach((layer, index) => {
-    layer.animate(
-      [{ opacity: 0 }, { opacity: 1 }],
-      { duration: 550, delay: index * 120, easing: "ease-out", fill: "forwards" }
-    );
+    drawLayer(layer, frameDuration, index * 180);
   });
   ornamentLayers.forEach((layer, index) => {
     layer.style.transformBox = "fill-box";
     layer.style.transformOrigin = "center";
     layer.animate(
       [
-        { opacity: 0, transform: "scale(0.82)" },
+        { opacity: 0, transform: "scale(0.9)" },
         { opacity: 1, transform: "scale(1)" }
       ],
       {
-        duration: mobileArtworkMotionEnabled ? 1150 : 1700,
-        delay: 120 + index * 240,
+        duration: ornamentDuration,
+        delay: 200 + index * 360,
         easing: "cubic-bezier(.22, 1, .36, 1)",
         fill: "forwards"
       }
     );
+    Array.from(layer.children).forEach((path, pathIndex) => {
+      if (path.localName === "path") {
+        drawLayer(path, ornamentDuration * 0.85, 320 + index * 360 + pathIndex * 170);
+      }
+    });
   });
   textLayers.forEach((layer, index) => {
     layer.animate(
@@ -172,8 +194,9 @@ function startCoverArtwork() {
         { opacity: 1, transform: "translateY(0)" }
       ],
       {
-        duration: mobileArtworkMotionEnabled ? 480 : 700,
-        delay: 560 + index * (mobileArtworkMotionEnabled ? 130 : 180),
+        duration: mobileArtworkMotionEnabled ? 700 : 950,
+        delay: (mobileArtworkMotionEnabled ? 2700 : 3400) +
+          index * (mobileArtworkMotionEnabled ? 230 : 300),
         easing: "ease-out",
         fill: "forwards"
       }
