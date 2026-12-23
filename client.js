@@ -3,11 +3,10 @@ const openInvitationButton = document.querySelector("#open-invitation");
 const invitationContent = document.querySelector("#invitation-content");
 const backgroundMusic = document.querySelector("#background-music");
 const musicToggle = document.querySelector("#music-toggle");
-const contactButton = document.querySelector("#contact-button");
 const eventMapLink = document.querySelector("#event-map-link");
 const eventArtwork = document.querySelector(".event-artwork");
-const contactDialog = document.querySelector("#contact-dialog");
-const contactDialogClose = document.querySelector("#contact-dialog-close");
+const contactWhatsAppLink = document.querySelector("#contact-whatsapp");
+const contactCallLink = document.querySelector("#contact-call");
 const backgroundMusicUrl = backgroundMusic.dataset.src;
 const invitationTitle = document.querySelector("#v2-couple-title");
 const form = document.querySelector("#rsvp-form");
@@ -726,41 +725,25 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", pauseBackgroundMusicWhenHidden);
 
-function setContactNumber(index, contact) {
-  const label = document.querySelector("#contact-label-" + index);
-  const placeholder = document.querySelector("#contact-placeholder-" + index);
-  const link = document.querySelector("#contact-number-" + index);
-  const whatsappLink = document.querySelector("#contact-whatsapp-" + index);
+function setContactActions(contact) {
   const phone = contact && String(contact.phone || "").trim();
-
-  if (contact && contact.label) {
-    label.textContent = contact.label;
-  }
-  if (!phone) {
+  const phoneDigits = phone ? phone.replace(/\D/g, "") : "";
+  if (!phone || phoneDigits.length < 8 || phoneDigits.length > 15) {
+    console.warn("A valid contact number is required to enable direct call and WhatsApp buttons.");
     return;
   }
 
   const tel = phone.replace(/[^\d+]/g, "");
-  const digits = phone.replace(/\D/g, "");
-  link.href = "tel:" + tel;
-  link.textContent = phone;
-  link.hidden = false;
-  placeholder.hidden = true;
-  if (digits.length >= 8 && digits.length <= 15) {
-    whatsappLink.href = "https://wa.me/" + digits;
-    whatsappLink.setAttribute(
-      "aria-label",
-      "Chat di WhatsApp dengan " + (contact.label || "pasangan")
-    );
-    whatsappLink.hidden = false;
-  } else {
-    console.warn("A contact number could not be used to create a WhatsApp link.");
-  }
+  const contactName = contact.label || "pasangan";
+  contactWhatsAppLink.href = "https://wa.me/" + phoneDigits;
+  contactWhatsAppLink.setAttribute("aria-label", "Hubungi " + contactName + " melalui WhatsApp");
+  contactWhatsAppLink.hidden = false;
+  contactCallLink.href = "tel:" + tel;
+  contactCallLink.setAttribute("aria-label", "Telefon " + contactName);
+  contactCallLink.hidden = false;
 }
 
-(window.RSVP_CONTACTS || []).slice(0, 2).forEach((contact, index) => {
-  setContactNumber(index + 1, contact);
-});
+setContactActions((window.RSVP_CONTACTS || [])[0]);
 
 function renderPublicWishes(wishes) {
   publicWishes = wishes
@@ -908,49 +891,6 @@ function loadPublicWishes() {
   timeoutId = window.setTimeout(showLoadError, 15000);
   document.head.append(script);
 }
-
-function openDialog(dialog) {
-  dialog.classList.remove("is-closing");
-  dialog.showModal();
-}
-
-function closeDialog(dialog) {
-  if (!dialog.open || dialog.classList.contains("is-closing")) {
-    return;
-  }
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    dialog.close();
-    return;
-  }
-  dialog.classList.add("is-closing");
-  window.setTimeout(() => {
-    if (dialog.open) {
-      dialog.close();
-    }
-  }, 220);
-}
-
-function setupAnimatedDialog(dialog, closeButton) {
-  closeButton.addEventListener("click", () => closeDialog(dialog));
-  dialog.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    closeDialog(dialog);
-  });
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) {
-      closeDialog(dialog);
-    }
-  });
-  dialog.addEventListener("close", () => {
-    dialog.classList.remove("is-closing");
-  });
-}
-
-setupAnimatedDialog(contactDialog, contactDialogClose);
-
-contactButton.addEventListener("click", () => {
-  openDialog(contactDialog);
-});
 
 openInvitationButton.addEventListener("click", (event) => {
   event.preventDefault();

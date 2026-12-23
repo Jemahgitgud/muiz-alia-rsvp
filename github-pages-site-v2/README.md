@@ -11,7 +11,7 @@ This folder is the primary static wedding invitation front end and contains its 
 1. In Apps Script, open **Deploy → Manage deployments** and copy the web app URL ending in `/exec`.
 2. Set `window.RSVP_WEB_APP_URL` in `config.js` to that full URL. The deployment must execute as you and allow access to anyone.
 3. Keep the Apps Script `doPost` function deployed. The page submits the RSVP form to it through a hidden iframe.
-4. Fill in the two `phone` values in `window.RSVP_CONTACTS` in `config.js` when the contact numbers are ready. The Hubungi kami button in the RSVP section opens an animated dialog with two phone placeholders until then. `window.RSVP_LOCATION_URL` is preconfigured for Muzium Negeri Terengganu in Kuala Terengganu.
+4. Set the contact numbers in `window.RSVP_CONTACTS` in `config.js`. The RSVP section shows WhatsApp and phone-call buttons for the first configured contact. `window.RSVP_LOCATION_URL` is preconfigured for Muzium Negeri Terengganu in Kuala Terengganu.
 
 ## Publish with GitHub Pages
 
@@ -21,6 +21,6 @@ This folder is the primary static wedding invitation front end and contains its 
 4. Commit and push the Version 2 changes to the existing repository, then wait for Pages to publish them.
 5. Test the public URL on a phone: tap the wax seal, confirm the music starts, then submit a test RSVP and verify it appears in the sheet.
 
-The Event artwork's location button opens Google Maps directly, using `window.RSVP_LOCATION_URL`; equivalent event details remain available to assistive technology. The contact action in the RSVP introduction opens an animated dialog with the configured phone numbers. The background track is served from `assets/background-music.mp3`; guests can control it using the music button at the top of the invitation.
+The Event artwork's location button opens Google Maps directly, using `window.RSVP_LOCATION_URL`; equivalent event details remain available to assistive technology. The RSVP introduction's WhatsApp and phone-call buttons both use the first configured contact number. The background track is served from `assets/background-music.mp3`; guests can control it using the music button at the top of the invitation.
 
 Use the GitHub Pages URL for TinyURL and sharing. Keep using the Apps Script `/exec` URL only as the backend configured in `config.js`.
