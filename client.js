@@ -167,6 +167,8 @@ function startCoverArtwork() {
     drawLayer(layer, frameDuration, index * 180);
   });
   ornamentLayers.forEach((layer, index) => {
+    layer.style.opacity = "0";
+    layer.style.transform = "scale(0.9)";
     layer.style.transformBox = "fill-box";
     layer.style.transformOrigin = "center";
     layer.animate(
@@ -188,6 +190,8 @@ function startCoverArtwork() {
     });
   });
   textLayers.forEach((layer, index) => {
+    layer.style.opacity = "0";
+    layer.style.transform = "translateY(8px)";
     layer.animate(
       [
         { opacity: 0, transform: "translateY(8px)" },
