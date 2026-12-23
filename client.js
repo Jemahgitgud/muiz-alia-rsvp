@@ -127,6 +127,59 @@ function startCoverArtwork() {
     }
     return;
   }
+
+  const visualLayers = Array.from(svgRoot.children)
+    .filter((element) => element.localName !== "defs");
+  const viewBox = svgRoot.viewBox.baseVal;
+  const frameLayers = visualLayers.filter((element) =>
+    element.localName === "path" &&
+    element.getBBox().width >= viewBox.width * 0.9
+  );
+  const ornamentLayers = visualLayers.filter((element) =>
+    element.localName === "g" &&
+    element.getBBox().height >= viewBox.height * 0.2
+  );
+  const textLayers = visualLayers
+    .filter((element) => !frameLayers.includes(element) && !ornamentLayers.includes(element))
+    .sort((left, right) => left.getBBox().y - right.getBBox().y);
+
+  frameLayers.forEach((layer, index) => {
+    layer.animate(
+      [{ opacity: 0 }, { opacity: 1 }],
+      { duration: 550, delay: index * 120, easing: "ease-out", fill: "forwards" }
+    );
+  });
+  ornamentLayers.forEach((layer, index) => {
+    layer.style.transformBox = "fill-box";
+    layer.style.transformOrigin = "center";
+    layer.animate(
+      [
+        { opacity: 0, transform: "scale(0.82)" },
+        { opacity: 1, transform: "scale(1)" }
+      ],
+      {
+        duration: mobileArtworkMotionEnabled ? 1150 : 1700,
+        delay: 120 + index * 240,
+        easing: "cubic-bezier(.22, 1, .36, 1)",
+        fill: "forwards"
+      }
+    );
+  });
+  textLayers.forEach((layer, index) => {
+    layer.animate(
+      [
+        { opacity: 0, transform: "translateY(8px)" },
+        { opacity: 1, transform: "translateY(0)" }
+      ],
+      {
+        duration: mobileArtworkMotionEnabled ? 480 : 700,
+        delay: 560 + index * (mobileArtworkMotionEnabled ? 130 : 180),
+        easing: "ease-out",
+        fill: "forwards"
+      }
+    );
+  });
+
   if (mobileArtworkMotionEnabled) {
     svgRoot.classList.add("mobile-motion");
     revealMobileArtwork(coverArtwork);

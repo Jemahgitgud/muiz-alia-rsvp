@@ -90,10 +90,11 @@ body {
 
 .cover-art object {
   position: absolute;
-  width: min(100%, calc(72vh * 1080 / 1680));
+  width: min(100%, calc(72vh * 1000 / 1600));
   height: auto;
   max-height: 100%;
-  aspect-ratio: 1080 / 1680;
+  aspect-ratio: 1000 / 1600;
+  object-fit: contain;
 }
 
 .cover-accessible-copy {
@@ -1751,6 +1752,19 @@ textarea:focus-visible {
 @media (max-width: 760px) {
   html {
     scroll-behavior: auto;
+  }
+
+  .v2-cover {
+    min-height: 0;
+    aspect-ratio: 1000 / 1600;
+    border-radius: 0;
+  }
+
+  .cover-art object {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
   }
 
   .motion-ready {
